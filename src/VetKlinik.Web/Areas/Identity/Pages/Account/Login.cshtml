@@ -1,0 +1,47 @@
+@page
+@model LoginModel
+@{
+    ViewData["Title"] = "Giriş Yap";
+    Layout = "/Views/Shared/_AuthLayout.cshtml";
+}
+
+<div class="card">
+    <div class="card-body p-4">
+        <h1 class="vk-page-title text-center">Giriş Yap</h1>
+        <p class="text-secondary text-center small mb-4">
+            Randevularınızı ve evcil hayvan kayıtlarınızı yönetmek için hesabınıza giriş yapın.
+        </p>
+
+        <form method="post" asp-route-returnUrl="@Model.ReturnUrl">
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small" role="alert"></div>
+
+            <div class="mb-3">
+                <label asp-for="Input.Email" class="form-label vk-req">E-posta</label>
+                <input asp-for="Input.Email" class="form-control" placeholder="ornek@eposta.com" autocomplete="username" />
+                <span asp-validation-for="Input.Email" class="text-danger small"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Input.Password" class="form-label vk-req">Şifre</label>
+                <input asp-for="Input.Password" class="form-control" autocomplete="current-password" />
+                <span asp-validation-for="Input.Password" class="text-danger small"></span>
+            </div>
+
+            <div class="form-check mb-4">
+                <input asp-for="Input.RememberMe" class="form-check-input" />
+                <label asp-for="Input.RememberMe" class="form-check-label small">Beni hatırla</label>
+            </div>
+
+            <button type="submit" class="btn btn-primary w-100 py-2">Giriş Yap</button>
+        </form>
+
+        <div class="text-center mt-4 pt-3 border-top small text-secondary">
+            Hesabınız yok mu?
+            <a asp-page="./Register" asp-route-returnUrl="@Model.ReturnUrl" class="fw-medium text-decoration-none">Kayıt olun</a>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

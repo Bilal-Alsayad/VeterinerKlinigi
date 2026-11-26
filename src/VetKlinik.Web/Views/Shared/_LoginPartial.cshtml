@@ -1,0 +1,35 @@
+@using Microsoft.AspNetCore.Identity
+@using VetKlinik.Web.Models.Entities
+@inject SignInManager<ApplicationUser> SignInManager
+@inject UserManager<ApplicationUser> UserManager
+
+<div class="d-flex align-items-center gap-2">
+    @if (SignInManager.IsSignedIn(User))
+    {
+        var kullanici = await UserManager.GetUserAsync(User);
+        var adSoyad = $"{kullanici?.Ad} {kullanici?.Soyad}".Trim();
+        var bas = $"{kullanici?.Ad?.FirstOrDefault()}{kullanici?.Soyad?.FirstOrDefault()}".ToUpper();
+
+        <div class="dropdown">
+            <button class="btn btn-link text-decoration-none text-body d-flex align-items-center gap-2 p-0" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                <span class="vk-avatar">@bas</span>
+                <span class="fw-medium d-none d-lg-inline">@adSoyad</span>
+                <i class="bi bi-chevron-down small text-secondary"></i>
+            </button>
+            <ul class="dropdown-menu dropdown-menu-end">
+                <li class="px-3 py-2 small text-secondary">@kullanici?.Email</li>
+                <li><hr class="dropdown-divider"></li>
+                <li>
+                    <form class="px-2" method="post" asp-area="Identity" asp-page="/Account/Logout" asp-route-returnUrl="@Url.Action("Index", "Home", new { area = "" })">
+                        <button type="submit" class="dropdown-item rounded"><i class="bi bi-box-arrow-right me-2"></i>Çıkış</button>
+                    </form>
+                </li>
+            </ul>
+        </div>
+    }
+    else
+    {
+        <a class="btn btn-link text-decoration-none text-body fw-medium" asp-area="Identity" asp-page="/Account/Login">Giriş Yap</a>
+        <a class="btn btn-primary" asp-area="Identity" asp-page="/Account/Register">Kayıt Ol</a>
+    }
+</div>
