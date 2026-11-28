@@ -41,6 +41,14 @@ builder.Services.ConfigureApplicationCookie(o =>
     o.AccessDeniedPath = "/Identity/Account/AccessDenied";
 });
 
+// İş kuralları servis katmanında; MVC, API ve MCP aynı servisleri kullanır.
+builder.Services.AddHttpContextAccessor();
+builder.Services.AddSingleton<ISaat, SistemSaati>();
+builder.Services.AddScoped<IKullaniciBaglamiSaglayici, KullaniciBaglamiSaglayici>();
+builder.Services.AddScoped<IRandevuService, RandevuService>();
+builder.Services.AddScoped<IAsiService, AsiService>();
+builder.Services.AddScoped<IRaporService, RaporService>();
+
 builder.Services.AddControllersWithViews();
 builder.Services.AddRazorPages();
 
