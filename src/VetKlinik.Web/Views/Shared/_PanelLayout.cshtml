@@ -1,0 +1,116 @@
+@using Microsoft.AspNetCore.Identity
+@using VetKlinik.Web.Models
+@using VetKlinik.Web.Models.Entities
+@inject UserManager<ApplicationUser> UserManager
+@{
+    var kullanici = await UserManager.GetUserAsync(User);
+    var adSoyad = $"{kullanici?.Ad} {kullanici?.Soyad}".Trim();
+    var bas = $"{kullanici?.Ad?.FirstOrDefault()}{kullanici?.Soyad?.FirstOrDefault()}".ToUpper();
+    var rolAdi = User.IsInRole(Roller.Admin) ? "Admin" : "Veteriner";
+    var bolum = ViewData["Bolum"] as string;
+}
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@ViewData["Title"] - VetKlinik</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/lib/bootstrap-icons/font/bootstrap-icons.min.css" />
+    <link rel="stylesheet" href="~/css/theme.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+
+    @* Layout B: Admin ve Veteriner paneli. Tek iskelet, role göre farklı menü. *@
+    <div class="vk-admin-shell">
+        <aside class="vk-sidebar d-none d-lg-flex" aria-label="Panel menüsü">
+            <div class="px-3 py-3 border-bottom d-flex align-items-center gap-2 text-primary fw-bold fs-5">
+                <i class="bi bi-heart-pulse fs-4"></i>
+                <span>VetKlinik</span>
+            </div>
+            <nav class="py-2 flex-grow-1 overflow-auto">
+                <partial name="_PanelMenu" />
+            </nav>
+        </aside>
+
+        <div class="offcanvas offcanvas-start" tabindex="-1" id="panelMenuOffcanvas" aria-labelledby="panelMenuBaslik">
+            <div class="offcanvas-header border-bottom">
+                <span class="offcanvas-title fw-bold text-primary d-flex align-items-center gap-2" id="panelMenuBaslik">
+                    <i class="bi bi-heart-pulse"></i> VetKlinik
+                </span>
+                <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Kapat"></button>
+            </div>
+            <div class="offcanvas-body p-0 py-2">
+                <partial name="_PanelMenu" />
+            </div>
+        </div>
+
+        <div class="flex-grow-1 d-flex flex-column min-w-0">
+            <header class="vk-topbar sticky-top">
+                <div class="d-flex align-items-center gap-3">
+                    <button class="btn btn-icon d-lg-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#panelMenuOffcanvas" aria-label="Menüyü aç">
+                        <i class="bi bi-list fs-4"></i>
+                    </button>
+                    <nav aria-label="İçerik haritası">
+                        <ol class="breadcrumb mb-0 small">
+                            @if (!string.IsNullOrEmpty(bolum))
+                            {
+                                <li class="breadcrumb-item text-secondary">@bolum</li>
+                            }
+                            <li class="breadcrumb-item active fw-medium" aria-current="page">@ViewData["Title"]</li>
+                        </ol>
+                    </nav>
+                </div>
+
+                <div class="dropdown">
+                    <button class="btn btn-link text-decoration-none text-body d-flex align-items-center gap-2 p-1 dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                        <span class="vk-avatar">@bas</span>
+                        <span class="d-none d-sm-inline fw-medium small">@adSoyad</span>
+                        <span class="vk-badge vk-badge-teal">@rolAdi</span>
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end shadow-sm border">
+                        <li class="px-3 py-2 small text-secondary">@kullanici?.Email</li>
+                        <li><a class="dropdown-item" asp-area="" asp-controller="Home" asp-action="Index"><i class="bi bi-house me-2"></i>Siteye dön</a></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li>
+                            <form class="px-2" method="post" asp-area="Identity" asp-page="/Account/Logout" asp-route-returnUrl="@Url.Action("Index", "Home", new { area = "" })">
+                                <button type="submit" class="dropdown-item rounded text-danger"><i class="bi bi-box-arrow-right me-2"></i>Çıkış</button>
+                            </form>
+                        </li>
+                    </ul>
+                </div>
+            </header>
+
+            <main class="flex-grow-1 p-4">
+                @if (TempData["Basari"] is string basariMesaji)
+                {
+                    <div class="alert alert-success alert-dismissible fade show d-flex align-items-center gap-2" role="alert">
+                        <i class="bi bi-check-circle"></i>
+                        <div>@basariMesaji</div>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Kapat"></button>
+                    </div>
+                }
+                @if (TempData["Hata"] is string hataMesaji)
+                {
+                    <div class="alert alert-danger alert-dismissible fade show d-flex align-items-center gap-2" role="alert">
+                        <i class="bi bi-exclamation-circle"></i>
+                        <div>@hataMesaji</div>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Kapat"></button>
+                    </div>
+                }
+
+                @RenderBody()
+            </main>
+        </div>
+    </div>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

@@ -1,0 +1,228 @@
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Rendering;
+using VetKlinik.Web.Models.Entities;
+using VetKlinik.Web.Models.ViewModels;
+using VetKlinik.Web.Services;
+
+namespace VetKlinik.Web.Areas.Admin.Controllers;
+
+public class HekimlerController : AdminControllerBase
+{
+    private readonly IVeterinerService _hekimler;
+    private readonly IVeterinerTakvimService _takvim;
+    private readonly IKlinikService _klinikler;
+    private readonly IUzmanlikService _uzmanliklar;
+    private readonly IHizmetService _hizmetler;
+    private readonly IKullaniciBaglamiSaglayici _baglam;
+
+    public HekimlerController(IVeterinerService hekimler, IVeterinerTakvimService takvim, IKlinikService klinikler,
+        IUzmanlikService uzmanliklar, IHizmetService hizmetler, IKullaniciBaglamiSaglayici baglam)
+    {
+        _hekimler = hekimler;
+        _takvim = takvim;
+        _klinikler = klinikler;
+        _uzmanliklar = uzmanliklar;
+        _hizmetler = hizmetler;
+        _baglam = baglam;
+    }
+
+    public async Task<IActionResult> Index(int? klinikId)
+    {
+        ViewBag.Klinikler = (await _klinikler.ListeleAsync())
+            .Select(k => new SelectListItem(k.IsActive ? k.Ad : $"{k.Ad} (pasif)", k.Id.ToString(), k.Id == klinikId))
+            .ToList();
+        ViewBag.KlinikId = klinikId;
+        return View(await _hekimler.ListeleAsync(klinikId));
+    }
+
+    public async Task<IActionResult> Details(int id)
+    {
+        var hekim = await _hekimler.GetirAsync(id);
+        if (hekim is null)
+        {
+            return NotFound();
+        }
+
+        var ctx = await _baglam.GetirAsync();
+        var musaitlik = await _takvim.MusaitlikListeleAsync(id, ctx!);
+        var izin = await _takvim.IzinListeleAsync(id, ctx!);
+
+        ViewBag.Musaitlik = new TakvimBolumuVM<VeterinerMusaitlik, MusaitlikFormVM>
+        {
+            VeterinerId = id, Area = "Admin", Controller = "Hekimler", Liste = musaitlik.Veri ?? new(), Form = new()
+        };
+        ViewBag.Izin = new TakvimBolumuVM<VeterinerIzin, IzinFormVM>
+        {
+            VeterinerId = id, Area = "Admin", Controller = "Hekimler", Liste = izin.Veri ?? new(), Form = new()
+        };
+        return View(hekim);
+    }
+
+    public async Task<IActionResult> Create(int? klinikId)
+    {
+        var vm = new HekimOlusturVM { KlinikId = klinikId };
+        await SecenekleriYukleAsync(vm);
+        return View(vm);
+    }
+
+    [HttpPost]
+    public async Task<IActionResult> Create(HekimOlusturVM vm)
+    {
+        if (ModelState.IsValid)
+        {
+            var girdi = new VeterinerOlusturGirdisi(vm.Ad, vm.Soyad, vm.Email, vm.Sifre, vm.KlinikId!.Value, vm.Unvan, vm.UzmanlikIdleri);
+            var sonuc = await _hekimler.OlusturAsync(girdi);
+            if (sonuc.Basarili)
+            {
+                // Hizmetler klinik belli olduktan sonra seçilir: doğrudan düzenleme sayfasına gidiyoruz.
+                TempData["Basari"] = "Hekim eklendi. Şimdi verdiği hizmetleri seçin.";
+                return RedirectToAction(nameof(Edit), new { id = sonuc.Veri });
+            }
+
+            var hata = FormHatasi(sonuc.HataTuru, sonuc.Mesaj);
+            if (hata is not null)
+            {
+                return hata;
+            }
+        }
+
+        await SecenekleriYukleAsync(vm);
+        return View(vm);
+    }
+
+    public async Task<IActionResult> Edit(int id)
+    {
+        var hekim = await _hekimler.GetirAsync(id);
+        if (hekim is null)
+        {
+            return NotFound();
+        }
+
+        var vm = new HekimDuzenleVM
+        {
+            Id = hekim.Id,
+            Email = hekim.User.Email ?? "",
+            KlinikAd = hekim.Klinik.Ad,
+            Ad = hekim.User.Ad,
+            Soyad = hekim.User.Soyad,
+            Unvan = hekim.Unvan,
+            IsActive = hekim.IsActive,
+            UzmanlikIdleri = hekim.Uzmanliklar.Select(u => u.Id).ToList(),
+            HizmetIdleri = hekim.Hizmetler.Select(h => h.Id).ToList()
+        };
+        await SecenekleriYukleAsync(vm, hekim.KlinikId);
+        return View(vm);
+    }
+
+    [HttpPost]
+    public async Task<IActionResult> Edit(int id, HekimDuzenleVM vm)
+    {
+        vm.Id = id;
+        var hekim = await _hekimler.GetirAsync(id);
+        if (hekim is null)
+        {
+            return NotFound();
+        }
+
+        if (ModelState.IsValid)
+        {
+            var sonuc = await _hekimler.GuncelleAsync(id,
+                new VeterinerGuncelleGirdisi(vm.Ad, vm.Soyad, vm.Unvan, vm.IsActive, vm.UzmanlikIdleri, vm.HizmetIdleri));
+            if (sonuc.Basarili)
+            {
+                TempData["Basari"] = sonuc.Mesaj;
+                return RedirectToAction(nameof(Details), new { id });
+            }
+
+            var hata = FormHatasi(sonuc);
+            if (hata is not null)
+            {
+                return hata;
+            }
+        }
+
+        // Sayfada gösterilen salt okunur bilgiler formdan gelmez; tekrar dolduruluyor.
+        vm.Email = hekim.User.Email ?? "";
+        vm.KlinikAd = hekim.Klinik.Ad;
+        await SecenekleriYukleAsync(vm, hekim.KlinikId);
+        return View(vm);
+    }
+
+    public async Task<IActionResult> Delete(int id)
+    {
+        var hekim = await _hekimler.GetirAsync(id);
+        if (hekim is null)
+        {
+            return NotFound();
+        }
+
+        return View("~/Views/Shared/Sil.cshtml", new SilOnayVM
+        {
+            Baslik = "Hekim",
+            Ad = $"{hekim.User.Ad} {hekim.User.Soyad}",
+            Mesaj = "Bu hekim pasife alınacak. Geçmiş randevular silinmez.",
+            Dugme = "Pasife al"
+        });
+    }
+
+    [HttpPost, ActionName("Delete")]
+    public async Task<IActionResult> DeleteConfirmed(int id) =>
+        SonucYonlendir(await _hekimler.PasifeAlAsync(id), nameof(Index));
+
+    [HttpPost]
+    public async Task<IActionResult> MusaitlikEkle(int id, MusaitlikFormVM vm)
+    {
+        if (!ModelState.IsValid)
+        {
+            TempData["Hata"] = IlkModelHatasi();
+            return RedirectToAction(nameof(Details), new { id });
+        }
+
+        var sonuc = await _takvim.MusaitlikEkleAsync(id, vm.Gun!.Value, vm.Baslangic!.Value, vm.Bitis!.Value, (await _baglam.GetirAsync())!);
+        return SonucYonlendir(sonuc, nameof(Details), new { id });
+    }
+
+    [HttpPost]
+    public async Task<IActionResult> MusaitlikSil(int id, int musaitlikId) =>
+        SonucYonlendir(await _takvim.MusaitlikSilAsync(id, musaitlikId, (await _baglam.GetirAsync())!), nameof(Details), new { id });
+
+    [HttpPost]
+    public async Task<IActionResult> IzinEkle(int id, IzinFormVM vm)
+    {
+        if (!ModelState.IsValid)
+        {
+            TempData["Hata"] = IlkModelHatasi();
+            return RedirectToAction(nameof(Details), new { id });
+        }
+
+        var sonuc = await _takvim.IzinEkleAsync(id, vm.Tarih!.Value, vm.Aciklama, (await _baglam.GetirAsync())!);
+        return SonucYonlendir(sonuc, nameof(Details), new { id });
+    }
+
+    [HttpPost]
+    public async Task<IActionResult> IzinSil(int id, int izinId) =>
+        SonucYonlendir(await _takvim.IzinSilAsync(id, izinId, (await _baglam.GetirAsync())!), nameof(Details), new { id });
+
+    private async Task SecenekleriYukleAsync(HekimOlusturVM vm)
+    {
+        vm.Klinikler = (await _klinikler.ListeleAsync())
+            .Where(k => k.IsActive)
+            .Select(k => new SelectListItem(k.Ad, k.Id.ToString(), k.Id == vm.KlinikId))
+            .ToList();
+        vm.Uzmanliklar = (await _uzmanliklar.ListeleAsync())
+            .Select(u => new SelectListItem(u.Ad, u.Id.ToString()))
+            .ToList();
+    }
+
+    // Hizmetler sadece hekimin kendi kliniğinin aktif hizmetleri.
+    private async Task SecenekleriYukleAsync(HekimDuzenleVM vm, int klinikId)
+    {
+        vm.Uzmanliklar = (await _uzmanliklar.ListeleAsync())
+            .Select(u => new SelectListItem(u.Ad, u.Id.ToString()))
+            .ToList();
+        vm.Hizmetler = (await _hizmetler.ListeleAsync(klinikId))
+            .Where(h => h.IsActive)
+            .Select(h => new SelectListItem(h.Ad, h.Id.ToString()))
+            .ToList();
+    }
+}

@@ -1,0 +1,55 @@
+@using VetKlinik.Web.Models.Entities
+@using VetKlinik.Web.Models.ViewModels
+@model TakvimBolumuVM<VeterinerIzin, IzinFormVM>
+
+@* İzinli olunan günlerde bu hekimden randevu alınamaz. *@
+<div class="card">
+    <div class="card-header">
+        <h2 class="vk-section-title">İzin günleri</h2>
+        <p class="vk-helper-text mb-0">Bu tarihlerde hekimden randevu alınamaz.</p>
+    </div>
+
+    @if (Model.Liste.Count == 0)
+    {
+        <div class="card-body text-secondary">İzin günü yok.</div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table vk-table mb-0">
+                <thead><tr><th>Tarih</th><th>Açıklama</th><th class="text-end"></th></tr></thead>
+                <tbody>
+                    @foreach (var izin in Model.Liste)
+                    {
+                        <tr>
+                            <td class="vk-tabular">@izin.Tarih.ToString("dd.MM.yyyy")</td>
+                            <td>@(izin.Aciklama ?? "-")</td>
+                            <td class="text-end">
+                                <form method="post" asp-area="@Model.Area" asp-controller="@Model.Controller" asp-action="IzinSil" asp-route-id="@Model.VeterinerId">
+                                    <input type="hidden" name="izinId" value="@izin.Id" />
+                                    <button type="submit" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash me-1"></i>Sil</button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+
+    <div class="card-footer">
+        <form method="post" asp-area="@Model.Area" asp-controller="@Model.Controller" asp-action="IzinEkle" asp-route-id="@Model.VeterinerId" class="row g-2 align-items-end">
+            <div class="col-sm-4">
+                <label class="form-label" for="izin-tarih">Tarih</label>
+                <input class="form-control" id="izin-tarih" name="Tarih" type="date" required />
+            </div>
+            <div class="col-sm-6">
+                <label class="form-label" for="izin-aciklama">Açıklama (isteğe bağlı)</label>
+                <input class="form-control" id="izin-aciklama" name="Aciklama" maxlength="200" />
+            </div>
+            <div class="col-sm-2 d-grid">
+                <button type="submit" class="btn btn-primary"><i class="bi bi-plus-lg me-1"></i>Ekle</button>
+            </div>
+        </form>
+    </div>
+</div>

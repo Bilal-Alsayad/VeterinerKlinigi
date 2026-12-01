@@ -1,0 +1,14 @@
+@using VetKlinik.Web.Models.Entities
+@using VetKlinik.Web.Models.ViewModels
+@model TakvimBolumuVM<VeterinerMusaitlik, MusaitlikFormVM>
+@{
+    ViewData["Title"] = "Müsaitlik";
+    ViewData["Bolum"] = "Hekim Paneli";
+}
+
+<div class="mb-4">
+    <h1 class="vk-page-title">Müsaitlik</h1>
+    <p class="text-secondary mb-0">Randevu alınabilecek saatleriniz.</p>
+</div>
+
+<partial name="_MusaitlikBolumu" model="Model" />

@@ -1,0 +1,72 @@
+@model HizmetFormVM
+@{
+    var yeni = Model.Id == 0;
+    ViewData["Title"] = yeni ? "Yeni hizmet" : "Hizmet düzenle";
+    ViewData["Bolum"] = "Hizmetler";
+}
+
+<div class="mb-4">
+    <h1 class="vk-page-title">@ViewData["Title"]</h1>
+</div>
+
+<div class="card vk-form-card">
+    <form method="post" asp-action="@(yeni ? "Create" : "Edit")" asp-route-id="@(yeni ? null : Model.Id)">
+        <div class="card-body">
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+            <div class="mb-3">
+                <label asp-for="KlinikId" class="form-label"></label>
+                @if (Model.KlinikDegistirilebilir)
+                {
+                    <select asp-for="KlinikId" asp-items="Model.Klinikler" class="form-select">
+                        <option value="">Seçin</option>
+                    </select>
+                    <span asp-validation-for="KlinikId" class="text-danger small"></span>
+                }
+                else
+                {
+                    @* Klinik sonradan değişmez: hekimlerin hizmet listeleri kliniğe bağlı. *@
+                    <input class="form-control" value="@Model.Klinikler.FirstOrDefault()?.Text" disabled />
+                    <div class="form-text">Hizmetin kliniği sonradan değiştirilemez.</div>
+                }
+            </div>
+            <div class="mb-3">
+                <label asp-for="Ad" class="form-label"></label>
+                <input asp-for="Ad" class="form-control" />
+                <span asp-validation-for="Ad" class="text-danger small"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="Aciklama" class="form-label"></label>
+                <textarea asp-for="Aciklama" class="form-control" rows="3"></textarea>
+                <span asp-validation-for="Aciklama" class="text-danger small"></span>
+            </div>
+            <div class="row g-3 mb-3">
+                <div class="col-sm-6">
+                    <label asp-for="SureDakika" class="form-label"></label>
+                    <input asp-for="SureDakika" type="number" min="5" max="480" class="form-control" />
+                    <span asp-validation-for="SureDakika" class="text-danger small"></span>
+                </div>
+                <div class="col-sm-6">
+                    <label asp-for="Ucret" class="form-label"></label>
+                    <input asp-for="Ucret" type="text" inputmode="decimal" class="form-control" />
+                    <span asp-validation-for="Ucret" class="text-danger small"></span>
+                </div>
+            </div>
+            @if (!yeni)
+            {
+                <div class="form-check">
+                    <input asp-for="IsActive" class="form-check-input" />
+                    <label asp-for="IsActive" class="form-check-label"></label>
+                </div>
+            }
+        </div>
+        <div class="card-footer d-flex gap-2">
+            <button type="submit" class="btn btn-primary">Kaydet</button>
+            <a class="btn btn-link text-secondary text-decoration-none" asp-action="Index">Vazgeç</a>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

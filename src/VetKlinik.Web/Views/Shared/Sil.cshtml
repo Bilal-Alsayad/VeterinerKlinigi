@@ -1,0 +1,22 @@
+@model VetKlinik.Web.Models.ViewModels.SilOnayVM
+@{
+    ViewData["Title"] = $"{Model.Baslik} - {Model.Dugme}";
+    ViewData["Bolum"] = Model.Baslik;
+}
+
+<div class="mb-4">
+    <h1 class="vk-page-title">@Model.Baslik: @Model.Dugme</h1>
+</div>
+
+<div class="card" style="max-width: 640px;">
+    <form method="post">
+        <div class="card-body">
+            <p class="fw-semibold mb-1">@Model.Ad</p>
+            <p class="text-secondary mb-0">@Model.Mesaj</p>
+        </div>
+        <div class="card-footer d-flex gap-2">
+            <button type="submit" class="btn btn-danger">@Model.Dugme</button>
+            <a class="btn btn-link text-secondary text-decoration-none" asp-action="@Model.GeriAction">Vazgeç</a>
+        </div>
+    </form>
+</div>

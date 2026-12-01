@@ -1,0 +1,66 @@
+@using VetKlinik.Web.Models.Entities
+@using VetKlinik.Web.Models.ViewModels
+@using VetKlinik.Web.Services
+@model TakvimBolumuVM<VeterinerMusaitlik, MusaitlikFormVM>
+
+@* Müsaitlik blokları: aynı gün için birden fazla blok olabilir (örn. 09-12 ve 13-17). *@
+<div class="card">
+    <div class="card-header">
+        <h2 class="vk-section-title">Müsaitlik saatleri</h2>
+        <p class="vk-helper-text mb-0">Klinik çalışma saatleri içinde olmalı. Aynı günde birden fazla blok eklenebilir.</p>
+    </div>
+
+    @if (Model.Liste.Count == 0)
+    {
+        <div class="card-body text-secondary">Henüz müsaitlik tanımlanmamış. Hekim bu haliyle randevu alamaz.</div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table vk-table mb-0">
+                <thead><tr><th>Gün</th><th>Saat</th><th class="text-end"></th></tr></thead>
+                <tbody>
+                    @foreach (var blok in Model.Liste)
+                    {
+                        <tr>
+                            <td>@ZamanKurallari.GunAdi(blok.Gun)</td>
+                            <td class="vk-tabular">@blok.Baslangic.ToString("HH:mm") – @blok.Bitis.ToString("HH:mm")</td>
+                            <td class="text-end">
+                                <form method="post" asp-area="@Model.Area" asp-controller="@Model.Controller" asp-action="MusaitlikSil" asp-route-id="@Model.VeterinerId">
+                                    <input type="hidden" name="musaitlikId" value="@blok.Id" />
+                                    <button type="submit" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash me-1"></i>Sil</button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+
+    <div class="card-footer">
+        <form method="post" asp-area="@Model.Area" asp-controller="@Model.Controller" asp-action="MusaitlikEkle" asp-route-id="@Model.VeterinerId" class="row g-2 align-items-end">
+            <div class="col-sm-4">
+                <label class="form-label" for="mus-gun">Gün</label>
+                <select class="form-select" id="mus-gun" name="Gun" required>
+                    <option value="">Seçin</option>
+                    @foreach (var gun in ZamanKurallari.HaftaSirasi)
+                    {
+                        <option value="@gun">@ZamanKurallari.GunAdi(gun)</option>
+                    }
+                </select>
+            </div>
+            <div class="col-sm-3">
+                <label class="form-label" for="mus-bas">Başlangıç</label>
+                <input class="form-control" id="mus-bas" name="Baslangic" type="time" required />
+            </div>
+            <div class="col-sm-3">
+                <label class="form-label" for="mus-bit">Bitiş</label>
+                <input class="form-control" id="mus-bit" name="Bitis" type="time" required />
+            </div>
+            <div class="col-sm-2 d-grid">
+                <button type="submit" class="btn btn-primary"><i class="bi bi-plus-lg me-1"></i>Ekle</button>
+            </div>
+        </form>
+    </div>
+</div>

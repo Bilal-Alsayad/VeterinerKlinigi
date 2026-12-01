@@ -1,0 +1,35 @@
+@model List<TurOzeti>
+@{
+    ViewData["Title"] = "Türler";
+    ViewData["Bolum"] = "Tanımlar";
+}
+
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+    <div>
+        <h1 class="vk-page-title">Türler</h1>
+        <p class="text-secondary mb-0">Hayvan türleri. Bir tür uzmanlık gerektiriyorsa sadece o uzmanlığa sahip hekimler seçilebilir.</p>
+    </div>
+    <a class="btn btn-primary" asp-action="Create"><i class="bi bi-plus-lg me-1"></i>Yeni tür</a>
+</div>
+
+<div class="card">
+    <div class="table-responsive">
+        <table class="table vk-table mb-0">
+            <thead><tr><th>Tür</th><th>Gerekli uzmanlık</th><th>Hayvan</th><th class="text-end"></th></tr></thead>
+            <tbody>
+                @foreach (var t in Model)
+                {
+                    <tr>
+                        <td class="fw-medium">@t.Ad</td>
+                        <td>@(t.GerekliUzmanlikAd ?? "-")</td>
+                        <td class="vk-tabular">@t.HayvanSayisi</td>
+                        <td class="text-end text-nowrap">
+                            <a class="btn btn-sm btn-outline-primary" asp-action="Edit" asp-route-id="@t.Id">Düzenle</a>
+                            <a class="btn btn-sm btn-outline-danger" asp-action="Delete" asp-route-id="@t.Id">Sil</a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

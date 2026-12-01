@@ -1,0 +1,14 @@
+@using VetKlinik.Web.Models.Entities
+@using VetKlinik.Web.Models.ViewModels
+@model TakvimBolumuVM<VeterinerIzin, IzinFormVM>
+@{
+    ViewData["Title"] = "İzinler";
+    ViewData["Bolum"] = "Hekim Paneli";
+}
+
+<div class="mb-4">
+    <h1 class="vk-page-title">İzinler</h1>
+    <p class="text-secondary mb-0">İzinli olduğunuz günlerde randevu alınmaz.</p>
+</div>
+
+<partial name="_IzinBolumu" model="Model" />

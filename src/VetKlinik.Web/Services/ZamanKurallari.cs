@@ -3,6 +3,17 @@ namespace VetKlinik.Web.Services;
 // Veritabanına dokunmayan saf zaman kuralları. M3'te birim testleri yazılacak.
 public static class ZamanKurallari
 {
+    private static readonly System.Globalization.CultureInfo TrKulturu = new("tr-TR");
+
+    // Formlarda hafta Pazartesi'den Pazar'a gösterilir (DayOfWeek Pazar'dan başlar).
+    public static readonly DayOfWeek[] HaftaSirasi =
+    [
+        DayOfWeek.Monday, DayOfWeek.Tuesday, DayOfWeek.Wednesday, DayOfWeek.Thursday,
+        DayOfWeek.Friday, DayOfWeek.Saturday, DayOfWeek.Sunday
+    ];
+
+    public static string GunAdi(DayOfWeek gun) => TrKulturu.DateTimeFormat.GetDayName(gun);
+
     // İki aralık çakışıyor mu? Bitiş saati dahil değildir: 10:00-10:30 ile 10:30-11:00 çakışmaz.
     public static bool Cakisiyor(DateTime aBas, DateTime aBit, DateTime bBas, DateTime bBit) =>
         aBas < bBit && bBas < aBit;

@@ -1,0 +1,31 @@
+@using VetKlinik.Web.Models
+@{
+    var controller = ViewContext.RouteData.Values["controller"] as string;
+    var action = ViewContext.RouteData.Values["action"] as string;
+
+    // Menüdeki bağlantı, bulunduğumuz controller'a (hekim panelinde action'a) uyuyorsa "active" olur.
+    string Aktif(string ad) => controller == ad ? "active" : "";
+    string AktifAction(string ad) => controller == "VeterinerPanel" && action == ad ? "active" : "";
+}
+
+@if (User.IsInRole(Roller.Admin))
+{
+    <div class="vk-sidebar-group-label">Genel</div>
+    <a class="vk-sidebar-link @Aktif("Dashboard")" asp-area="Admin" asp-controller="Dashboard" asp-action="Index"><i class="bi bi-speedometer2"></i><span>Dashboard</span></a>
+
+    <div class="vk-sidebar-group-label">Klinik Yönetimi</div>
+    <a class="vk-sidebar-link @Aktif("Klinikler")" asp-area="Admin" asp-controller="Klinikler" asp-action="Index"><i class="bi bi-building"></i><span>Klinikler</span></a>
+    <a class="vk-sidebar-link @Aktif("Hizmetler")" asp-area="Admin" asp-controller="Hizmetler" asp-action="Index"><i class="bi bi-clipboard2-pulse"></i><span>Hizmetler</span></a>
+    <a class="vk-sidebar-link @Aktif("Hekimler")" asp-area="Admin" asp-controller="Hekimler" asp-action="Index"><i class="bi bi-person-badge"></i><span>Hekimler</span></a>
+
+    <div class="vk-sidebar-group-label">Tanımlar</div>
+    <a class="vk-sidebar-link @Aktif("Uzmanliklar")" asp-area="Admin" asp-controller="Uzmanliklar" asp-action="Index"><i class="bi bi-tags"></i><span>Uzmanlıklar</span></a>
+    <a class="vk-sidebar-link @Aktif("Turler")" asp-area="Admin" asp-controller="Turler" asp-action="Index"><i class="bi bi-grid"></i><span>Türler</span></a>
+}
+else if (User.IsInRole(Roller.Veteriner))
+{
+    <div class="vk-sidebar-group-label">Hekim Paneli</div>
+    <a class="vk-sidebar-link @AktifAction("Profil")" asp-area="" asp-controller="VeterinerPanel" asp-action="Profil"><i class="bi bi-person"></i><span>Profil</span></a>
+    <a class="vk-sidebar-link @AktifAction("Musaitlik")" asp-area="" asp-controller="VeterinerPanel" asp-action="Musaitlik"><i class="bi bi-clock"></i><span>Müsaitlik</span></a>
+    <a class="vk-sidebar-link @AktifAction("Izinler")" asp-area="" asp-controller="VeterinerPanel" asp-action="Izinler"><i class="bi bi-calendar-x"></i><span>İzinler</span></a>
+}

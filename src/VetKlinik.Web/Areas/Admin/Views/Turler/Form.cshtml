@@ -1,0 +1,38 @@
+@model TurFormVM
+@{
+    var yeni = Model.Id == 0;
+    ViewData["Title"] = yeni ? "Yeni tür" : "Tür düzenle";
+    ViewData["Bolum"] = "Türler";
+}
+
+<div class="mb-4">
+    <h1 class="vk-page-title">@ViewData["Title"]</h1>
+</div>
+
+<div class="card vk-form-card">
+    <form method="post" asp-action="@(yeni ? "Create" : "Edit")" asp-route-id="@(yeni ? null : Model.Id)">
+        <div class="card-body">
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+            <div class="mb-3">
+                <label asp-for="Ad" class="form-label"></label>
+                <input asp-for="Ad" class="form-control" />
+                <span asp-validation-for="Ad" class="text-danger small"></span>
+            </div>
+            <div class="mb-1">
+                <label asp-for="GerekliUzmanlikId" class="form-label"></label>
+                <select asp-for="GerekliUzmanlikId" asp-items="Model.Uzmanliklar" class="form-select">
+                    <option value="">Gerekmiyor</option>
+                </select>
+                <div class="form-text">Seçilirse bu türdeki hayvan için sadece bu uzmanlığa sahip hekimlerden randevu alınabilir.</div>
+            </div>
+        </div>
+        <div class="card-footer d-flex gap-2">
+            <button type="submit" class="btn btn-primary">Kaydet</button>
+            <a class="btn btn-link text-secondary text-decoration-none" asp-action="Index">Vazgeç</a>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

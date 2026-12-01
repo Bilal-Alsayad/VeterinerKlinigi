@@ -1,0 +1,76 @@
+@model HekimOlusturVM
+@{
+    ViewData["Title"] = "Yeni hekim";
+    ViewData["Bolum"] = "Hekimler";
+}
+
+<div class="mb-4">
+    <h1 class="vk-page-title">Yeni hekim</h1>
+    <p class="text-secondary mb-0">Hekim için giriş hesabı oluşturulur. Hizmetleri bir sonraki adımda seçersiniz.</p>
+</div>
+
+<div class="card vk-form-card">
+    <form method="post" asp-action="Create">
+        <div class="card-body">
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+            <div class="row g-3 mb-3">
+                <div class="col-sm-6">
+                    <label asp-for="Ad" class="form-label"></label>
+                    <input asp-for="Ad" class="form-control" />
+                    <span asp-validation-for="Ad" class="text-danger small"></span>
+                </div>
+                <div class="col-sm-6">
+                    <label asp-for="Soyad" class="form-label"></label>
+                    <input asp-for="Soyad" class="form-control" />
+                    <span asp-validation-for="Soyad" class="text-danger small"></span>
+                </div>
+            </div>
+            <div class="row g-3 mb-3">
+                <div class="col-sm-6">
+                    <label asp-for="Email" class="form-label"></label>
+                    <input asp-for="Email" type="email" class="form-control" autocomplete="off" />
+                    <span asp-validation-for="Email" class="text-danger small"></span>
+                </div>
+                <div class="col-sm-6">
+                    <label asp-for="Sifre" class="form-label"></label>
+                    <input asp-for="Sifre" class="form-control" autocomplete="new-password" />
+                    <span asp-validation-for="Sifre" class="text-danger small"></span>
+                </div>
+            </div>
+            <div class="row g-3 mb-3">
+                <div class="col-sm-6">
+                    <label asp-for="KlinikId" class="form-label"></label>
+                    <select asp-for="KlinikId" asp-items="Model.Klinikler" class="form-select">
+                        <option value="">Seçin</option>
+                    </select>
+                    <span asp-validation-for="KlinikId" class="text-danger small"></span>
+                </div>
+                <div class="col-sm-6">
+                    <label asp-for="Unvan" class="form-label"></label>
+                    <input asp-for="Unvan" class="form-control" placeholder="Vet. Hek." />
+                    <span asp-validation-for="Unvan" class="text-danger small"></span>
+                </div>
+            </div>
+            <div class="mb-1">
+                <label class="form-label">Uzmanlıklar</label>
+                @foreach (var uzmanlik in Model.Uzmanliklar)
+                {
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" name="UzmanlikIdleri" value="@uzmanlik.Value" id="uz-@uzmanlik.Value"
+                               checked="@Model.UzmanlikIdleri.Contains(int.Parse(uzmanlik.Value))" />
+                        <label class="form-check-label" for="uz-@uzmanlik.Value">@uzmanlik.Text</label>
+                    </div>
+                }
+            </div>
+        </div>
+        <div class="card-footer d-flex gap-2">
+            <button type="submit" class="btn btn-primary">Kaydet ve devam et</button>
+            <a class="btn btn-link text-secondary text-decoration-none" asp-action="Index">Vazgeç</a>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

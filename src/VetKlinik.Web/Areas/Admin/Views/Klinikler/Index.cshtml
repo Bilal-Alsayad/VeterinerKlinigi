@@ -1,0 +1,49 @@
+@model List<KlinikOzeti>
+@{
+    ViewData["Title"] = "Klinikler";
+    ViewData["Bolum"] = "Klinik Yönetimi";
+}
+
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+    <div>
+        <h1 class="vk-page-title">Klinikler</h1>
+        <p class="text-secondary mb-0">Kliniklerin bilgileri, çalışma saatleri ve tatil günleri.</p>
+    </div>
+    <a class="btn btn-primary" asp-action="Create"><i class="bi bi-plus-lg me-1"></i>Yeni klinik</a>
+</div>
+
+<div class="card">
+    <div class="table-responsive">
+        <table class="table vk-table mb-0">
+            <thead>
+                <tr><th>Klinik</th><th>Telefon</th><th>Hekim</th><th>Hizmet</th><th>Durum</th><th class="text-end"></th></tr>
+            </thead>
+            <tbody>
+                @foreach (var k in Model)
+                {
+                    <tr>
+                        <td>
+                            <a class="fw-medium text-decoration-none" asp-action="Details" asp-route-id="@k.Id">@k.Ad</a>
+                            <div class="vk-helper-text">@k.Adres</div>
+                        </td>
+                        <td class="vk-tabular">@k.Telefon</td>
+                        <td class="vk-tabular">@k.HekimSayisi</td>
+                        <td class="vk-tabular">@k.HizmetSayisi</td>
+                        <td>
+                            @if (k.IsActive) { <span class="vk-badge vk-badge-tamamlandi">Aktif</span> }
+                            else { <span class="vk-badge vk-badge-pasif">Pasif</span> }
+                        </td>
+                        <td class="text-end text-nowrap">
+                            <a class="btn btn-sm btn-outline-primary" asp-action="Details" asp-route-id="@k.Id">Detay</a>
+                            <a class="btn btn-sm btn-outline-primary" asp-action="Edit" asp-route-id="@k.Id">Düzenle</a>
+                            @if (k.IsActive)
+                            {
+                                <a class="btn btn-sm btn-outline-danger" asp-action="Delete" asp-route-id="@k.Id">Pasife al</a>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

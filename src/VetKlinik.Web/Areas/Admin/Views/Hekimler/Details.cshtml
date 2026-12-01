@@ -1,0 +1,47 @@
+@model Veteriner
+@{
+    ViewData["Title"] = $"{Model.User.Ad} {Model.User.Soyad}";
+    ViewData["Bolum"] = "Hekimler";
+    var musaitlik = (TakvimBolumuVM<VeterinerMusaitlik, MusaitlikFormVM>)ViewBag.Musaitlik;
+    var izin = (TakvimBolumuVM<VeterinerIzin, IzinFormVM>)ViewBag.Izin;
+}
+
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+    <div>
+        <h1 class="vk-page-title">
+            @(string.IsNullOrEmpty(Model.Unvan) ? "" : Model.Unvan + " ")@Model.User.Ad @Model.User.Soyad
+            @if (!Model.IsActive) { <span class="vk-badge vk-badge-pasif ms-2">Pasif</span> }
+        </h1>
+        <p class="text-secondary mb-0">@Model.User.Email · @Model.Klinik.Ad</p>
+    </div>
+    <a class="btn btn-outline-primary" asp-action="Edit" asp-route-id="@Model.Id">Düzenle</a>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-md-6">
+        <div class="card h-100">
+            <div class="card-header"><h2 class="vk-section-title">Uzmanlıklar</h2></div>
+            <div class="card-body">
+                @if (Model.Uzmanliklar.Count == 0) { <span class="text-secondary">Tanımlı uzmanlık yok.</span> }
+                @foreach (var u in Model.Uzmanliklar.OrderBy(u => u.Ad)) { <span class="vk-badge vk-badge-teal me-1">@u.Ad</span> }
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card h-100">
+            <div class="card-header"><h2 class="vk-section-title">Verdiği hizmetler</h2></div>
+            <div class="card-body">
+                @if (Model.Hizmetler.Count == 0) { <span class="text-secondary">Hizmet seçilmemiş. Hekim randevu alamaz.</span> }
+                @foreach (var h in Model.Hizmetler.OrderBy(h => h.Ad))
+                {
+                    <div class="d-flex justify-content-between"><span>@h.Ad</span><span class="text-secondary vk-tabular">@h.SureDakika dk · @h.Ucret.ToString("C2")</span></div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-7"><partial name="_MusaitlikBolumu" model="musaitlik" /></div>
+    <div class="col-lg-5"><partial name="_IzinBolumu" model="izin" /></div>
+</div>

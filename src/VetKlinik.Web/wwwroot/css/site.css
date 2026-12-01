@@ -1,1 +1,15 @@
 /* Projeye özel küçük ayarlar. Renkler ve bileşenler theme.css içinde. */
+
+/* Panel iskeleti (Layout B): tasarım dosyasındaki sabit yükseklik yerine ekran yüksekliği. */
+.vk-admin-shell {
+    min-height: 100vh;
+}
+
+.min-w-0 {
+    min-width: 0;
+}
+
+/* Form kartlarının okunaklı genişliği */
+.vk-form-card {
+    max-width: 720px;
+}

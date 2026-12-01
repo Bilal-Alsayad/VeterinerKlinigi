@@ -1,0 +1,79 @@
+@model HekimDuzenleVM
+@{
+    ViewData["Title"] = "Hekim düzenle";
+    ViewData["Bolum"] = "Hekimler";
+}
+
+<div class="mb-4">
+    <h1 class="vk-page-title">Hekim düzenle</h1>
+    <p class="text-secondary mb-0">@Model.Email · @Model.KlinikAd</p>
+</div>
+
+<div class="card vk-form-card">
+    <form method="post" asp-action="Edit" asp-route-id="@Model.Id">
+        <div class="card-body">
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+            <div class="row g-3 mb-3">
+                <div class="col-sm-4">
+                    <label asp-for="Ad" class="form-label"></label>
+                    <input asp-for="Ad" class="form-control" />
+                    <span asp-validation-for="Ad" class="text-danger small"></span>
+                </div>
+                <div class="col-sm-4">
+                    <label asp-for="Soyad" class="form-label"></label>
+                    <input asp-for="Soyad" class="form-control" />
+                    <span asp-validation-for="Soyad" class="text-danger small"></span>
+                </div>
+                <div class="col-sm-4">
+                    <label asp-for="Unvan" class="form-label"></label>
+                    <input asp-for="Unvan" class="form-control" placeholder="Vet. Hek." />
+                    <span asp-validation-for="Unvan" class="text-danger small"></span>
+                </div>
+            </div>
+
+            <div class="row g-3 mb-3">
+                <div class="col-sm-6">
+                    <label class="form-label">Uzmanlıklar</label>
+                    @foreach (var uzmanlik in Model.Uzmanliklar)
+                    {
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" name="UzmanlikIdleri" value="@uzmanlik.Value" id="uz-@uzmanlik.Value"
+                                   checked="@Model.UzmanlikIdleri.Contains(int.Parse(uzmanlik.Value))" />
+                            <label class="form-check-label" for="uz-@uzmanlik.Value">@uzmanlik.Text</label>
+                        </div>
+                    }
+                </div>
+                <div class="col-sm-6">
+                    <label class="form-label">Verdiği hizmetler</label>
+                    @foreach (var hizmet in Model.Hizmetler)
+                    {
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" name="HizmetIdleri" value="@hizmet.Value" id="hz-@hizmet.Value"
+                                   checked="@Model.HizmetIdleri.Contains(int.Parse(hizmet.Value))" />
+                            <label class="form-check-label" for="hz-@hizmet.Value">@hizmet.Text</label>
+                        </div>
+                    }
+                    @if (Model.Hizmetler.Count == 0)
+                    {
+                        <div class="text-secondary small">Bu klinikte aktif hizmet yok.</div>
+                    }
+                    <div class="form-text">Sadece hekimin kliniğindeki aktif hizmetler listelenir.</div>
+                </div>
+            </div>
+
+            <div class="form-check">
+                <input asp-for="IsActive" class="form-check-input" />
+                <label asp-for="IsActive" class="form-check-label"></label>
+            </div>
+        </div>
+        <div class="card-footer d-flex gap-2">
+            <button type="submit" class="btn btn-primary">Kaydet</button>
+            <a class="btn btn-link text-secondary text-decoration-none" asp-action="Details" asp-route-id="@Model.Id">Vazgeç</a>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

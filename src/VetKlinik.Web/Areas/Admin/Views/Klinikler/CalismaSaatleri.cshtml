@@ -1,0 +1,42 @@
+@model CalismaSaatleriVM
+@{
+    ViewData["Title"] = "Çalışma saatleri";
+    ViewData["Bolum"] = Model.KlinikAd;
+}
+
+<div class="mb-4">
+    <h1 class="vk-page-title">Çalışma saatleri</h1>
+    <p class="text-secondary mb-0">@Model.KlinikAd · Kapalı günler için "Kapalı" kutusunu işaretleyin.</p>
+</div>
+
+<div class="card vk-form-card">
+    <form method="post" asp-action="CalismaSaatleri" asp-route-id="@Model.KlinikId">
+        <div class="card-body">
+            <div asp-validation-summary="All" class="alert alert-danger"></div>
+
+            @for (var i = 0; i < Model.Gunler.Count; i++)
+            {
+                <div class="row g-2 align-items-center mb-2">
+                    <input type="hidden" asp-for="Gunler[i].Gun" />
+                    <div class="col-4 col-sm-3 fw-medium">@ZamanKurallari.GunAdi(Model.Gunler[i].Gun)</div>
+                    <div class="col-4 col-sm-3"><input asp-for="Gunler[i].Acilis" type="time" class="form-control" /></div>
+                    <div class="col-4 col-sm-3"><input asp-for="Gunler[i].Kapanis" type="time" class="form-control" /></div>
+                    <div class="col-12 col-sm-3">
+                        <div class="form-check">
+                            <input asp-for="Gunler[i].Kapali" class="form-check-input" />
+                            <label asp-for="Gunler[i].Kapali" class="form-check-label"></label>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+        <div class="card-footer d-flex gap-2">
+            <button type="submit" class="btn btn-primary">Kaydet</button>
+            <a class="btn btn-link text-secondary text-decoration-none" asp-action="Details" asp-route-id="@Model.KlinikId">Vazgeç</a>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

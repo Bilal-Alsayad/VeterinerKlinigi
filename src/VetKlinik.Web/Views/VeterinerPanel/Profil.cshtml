@@ -1,0 +1,46 @@
+@using VetKlinik.Web.Models.ViewModels
+@model ProfilVM
+@{
+    ViewData["Title"] = "Profil";
+    ViewData["Bolum"] = "Hekim Paneli";
+}
+
+<div class="mb-4">
+    <h1 class="vk-page-title">Profil</h1>
+    <p class="text-secondary mb-0">Ad, e-posta ve klinik bilgisini yönetici değiştirir. Unvanınızı buradan güncelleyebilirsiniz.</p>
+</div>
+
+<div class="card vk-form-card">
+    <form method="post" asp-action="Profil">
+        <div class="card-body">
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+            <div class="row g-3 mb-3">
+                <div class="col-sm-6">
+                    <label class="form-label">Ad Soyad</label>
+                    <input class="form-control" value="@Model.AdSoyad" disabled />
+                </div>
+                <div class="col-sm-6">
+                    <label class="form-label">E-posta</label>
+                    <input class="form-control" value="@Model.Email" disabled />
+                </div>
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Klinik</label>
+                <input class="form-control" value="@Model.KlinikAd" disabled />
+            </div>
+            <div class="mb-1">
+                <label asp-for="Unvan" class="form-label"></label>
+                <input asp-for="Unvan" class="form-control" placeholder="Vet. Hek." />
+                <span asp-validation-for="Unvan" class="text-danger small"></span>
+            </div>
+        </div>
+        <div class="card-footer">
+            <button type="submit" class="btn btn-primary">Kaydet</button>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
