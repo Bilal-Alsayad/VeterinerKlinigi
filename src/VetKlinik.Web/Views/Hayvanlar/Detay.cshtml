@@ -1,0 +1,23 @@
+@using VetKlinik.Web.Models
+@using VetKlinik.Web.Services
+@model HayvanDetayi
+@{
+    ViewData["Title"] = Model.Ad;
+    ViewData["Bolum"] = User.IsInRole(Roller.Admin) ? "Evcil Hayvanlar" : "Hastalar";
+}
+
+<div class="d-flex flex-wrap gap-2 justify-content-between align-items-center mb-3">
+    <a class="text-decoration-none small" asp-action="Index"><i class="bi bi-arrow-left me-1"></i>Listeye dön</a>
+    @if (User.IsInRole(Roller.Admin))
+    {
+        <div class="d-flex gap-2">
+            <a class="btn btn-outline-primary btn-sm" asp-action="Duzenle" asp-route-id="@Model.Id">Düzenle</a>
+            @if (Model.IsActive)
+            {
+                <a class="btn btn-outline-danger btn-sm" asp-action="Sil" asp-route-id="@Model.Id">Pasife al</a>
+            }
+        </div>
+    }
+</div>
+
+<partial name="_HayvanDetay" model="Model" />

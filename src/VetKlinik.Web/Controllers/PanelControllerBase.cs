@@ -25,7 +25,7 @@ public abstract class PanelControllerBase : Controller
     }
 
     // Form göstermeyen işlemler (silme, tatil ekleme vb.): mesajı TempData'ya koyup sayfaya geri döner.
-    protected IActionResult SonucYonlendir(IslemSonucu sonuc, string action, object? routeValues = null)
+    protected IActionResult SonucYonlendir(IslemSonucu sonuc, string action, object? routeValues = null, string? controller = null)
     {
         if (sonuc.Basarili)
         {
@@ -44,7 +44,7 @@ public abstract class PanelControllerBase : Controller
             TempData["Hata"] = sonuc.Mesaj;
         }
 
-        return RedirectToAction(action, routeValues);
+        return RedirectToAction(action, controller, routeValues);
     }
 
     // Küçük "ekle" formlarında doğrulama başarısızsa ilk hata mesajı.

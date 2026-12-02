@@ -1,0 +1,45 @@
+@model AsiFormVM
+@{
+    var yeni = Model.Id == 0;
+    ViewData["Title"] = yeni ? "Aşı ekle" : "Aşı kaydını düzenle";
+    ViewData["Bolum"] = "Aşı Kayıtları";
+}
+
+<div class="mb-4">
+    <h1 class="vk-page-title">@ViewData["Title"]</h1>
+    <p class="text-secondary mb-0">Hayvan: <span class="fw-medium">@Model.HayvanAd</span></p>
+</div>
+
+<div class="card vk-form-card">
+    <form method="post" asp-action="@(yeni ? "Ekle" : "Duzenle")" asp-route-id="@(yeni ? null : Model.Id)" asp-route-hayvanId="@(yeni ? Model.EvcilHayvanId : null)">
+        <div class="card-body">
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+            <div class="mb-3">
+                <label asp-for="AsiAdi" class="form-label"></label>
+                <input asp-for="AsiAdi" class="form-control" />
+                <span asp-validation-for="AsiAdi" class="text-danger small"></span>
+            </div>
+            <div class="row g-3">
+                <div class="col-sm-6">
+                    <label asp-for="YapildigiTarih" class="form-label"></label>
+                    <input asp-for="YapildigiTarih" type="date" max="@DateTime.Today.ToString("yyyy-MM-dd")" class="form-control" />
+                    <span asp-validation-for="YapildigiTarih" class="text-danger small"></span>
+                </div>
+                <div class="col-sm-6">
+                    <label asp-for="SonrakiDozTarihi" class="form-label"></label>
+                    <input asp-for="SonrakiDozTarihi" type="date" class="form-control" />
+                    <span asp-validation-for="SonrakiDozTarihi" class="text-danger small"></span>
+                </div>
+            </div>
+        </div>
+        <div class="card-footer d-flex gap-2">
+            <button type="submit" class="btn btn-primary">Kaydet</button>
+            <a class="btn btn-link text-secondary text-decoration-none" asp-controller="Hayvanlar" asp-action="Detay" asp-route-id="@Model.EvcilHayvanId">Vazgeç</a>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -1,0 +1,40 @@
+@using VetKlinik.Web.Models
+@using VetKlinik.Web.Services
+@model List<AsiListeOgesi>
+@{
+    ViewData["Title"] = "Aşı Kayıtları";
+    ViewData["Bolum"] = User.IsInRole(Roller.Admin) ? "Operasyon" : "Hekim Paneli";
+}
+
+<div class="mb-4">
+    <h1 class="vk-page-title">Aşı Kayıtları</h1>
+    <p class="text-secondary mb-0">Yeni kayıt eklemek için hayvanın sayfasındaki "Aşı ekle" düğmesini kullanın.</p>
+</div>
+
+<div class="card">
+    <div class="table-responsive">
+        <table class="table vk-table mb-0">
+            <thead><tr><th>Hayvan</th><th>Sahibi</th><th>Aşı</th><th>Yapıldığı</th><th>Sonraki doz</th><th class="text-end"></th></tr></thead>
+            <tbody>
+                @foreach (var a in Model)
+                {
+                    <tr>
+                        <td><a class="fw-medium text-decoration-none" asp-controller="Hayvanlar" asp-action="Detay" asp-route-id="@a.EvcilHayvanId">@a.HayvanAd</a></td>
+                        <td>@a.SahipAdSoyad</td>
+                        <td>@a.AsiAdi</td>
+                        <td class="vk-tabular">@a.YapildigiTarih.ToString("dd.MM.yyyy")</td>
+                        <td class="vk-tabular">@(a.SonrakiDozTarihi?.ToString("dd.MM.yyyy") ?? "-")</td>
+                        <td class="text-end text-nowrap">
+                            <a class="btn btn-sm btn-outline-primary" asp-action="Duzenle" asp-route-id="@a.Id">Düzenle</a>
+                            <a class="btn btn-sm btn-outline-danger" asp-action="Sil" asp-route-id="@a.Id">Sil</a>
+                        </td>
+                    </tr>
+                }
+                @if (Model.Count == 0)
+                {
+                    <tr><td colspan="6" class="text-secondary">Aşı kaydı yok.</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

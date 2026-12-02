@@ -35,14 +35,14 @@ public class UzmanliklarController : AdminControllerBase
         return FormHatasi(sonuc.HataTuru, sonuc.Mesaj) ?? View("Form", vm);
     }
 
-    public async Task<IActionResult> Edit(int id)
+    public async Task<IActionResult> Edit([FromRoute] int id)
     {
         var uzmanlik = await _uzmanliklar.GetirAsync(id);
         return uzmanlik is null ? NotFound() : View("Form", new UzmanlikFormVM { Id = uzmanlik.Id, Ad = uzmanlik.Ad });
     }
 
     [HttpPost]
-    public async Task<IActionResult> Edit(int id, UzmanlikFormVM vm)
+    public async Task<IActionResult> Edit([FromRoute] int id, UzmanlikFormVM vm)
     {
         vm.Id = id;
         if (!ModelState.IsValid)
@@ -60,7 +60,7 @@ public class UzmanliklarController : AdminControllerBase
         return FormHatasi(sonuc) ?? View("Form", vm);
     }
 
-    public async Task<IActionResult> Delete(int id)
+    public async Task<IActionResult> Delete([FromRoute] int id)
     {
         var uzmanlik = await _uzmanliklar.GetirAsync(id);
         if (uzmanlik is null)
@@ -77,6 +77,6 @@ public class UzmanliklarController : AdminControllerBase
     }
 
     [HttpPost, ActionName("Delete")]
-    public async Task<IActionResult> DeleteConfirmed(int id) =>
+    public async Task<IActionResult> DeleteConfirmed([FromRoute] int id) =>
         SonucYonlendir(await _uzmanliklar.SilAsync(id), nameof(Index));
 }

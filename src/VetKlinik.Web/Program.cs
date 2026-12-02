@@ -56,6 +56,11 @@ builder.Services.AddScoped<ITurService, TurService>();
 builder.Services.AddScoped<IVeterinerService, VeterinerService>();
 builder.Services.AddScoped<IVeterinerTakvimService, VeterinerTakvimService>();
 builder.Services.AddScoped<IYonetimOzetiService, YonetimOzetiService>();
+builder.Services.AddScoped<IEvcilHayvanService, EvcilHayvanService>();
+
+// Fotoğraflar wwwroot/uploads/pets içine kaydedilir.
+builder.Services.AddSingleton<IFotografService>(sp =>
+    new FotografService(sp.GetRequiredService<IWebHostEnvironment>().WebRootPath));
 
 builder.Services.AddControllersWithViews(options =>
 {
@@ -64,6 +69,16 @@ builder.Services.AddControllersWithViews(options =>
 
     // Boş string alanları [Required] ile kendimiz işaretliyoruz; null olmayan tip kendiliğinden zorunlu sayılmasın.
     options.SuppressImplicitRequiredAttributeForNonNullableReferenceTypes = true;
+
+    // Model binding'in hazır İngilizce mesajları Türkçeye çevrilir (istemci tarafı sayı doğrulaması da bunu kullanır).
+    var mesajlar = options.ModelBindingMessageProvider;
+    mesajlar.SetValueMustBeANumberAccessor(alan => $"{alan} sayı olmalı.");
+    mesajlar.SetValueMustNotBeNullAccessor(alan => $"{alan} zorunludur.");
+    mesajlar.SetValueIsInvalidAccessor(deger => $"'{deger}' geçerli bir değer değil.");
+    mesajlar.SetAttemptedValueIsInvalidAccessor((deger, alan) => $"'{deger}', {alan} için geçerli değil.");
+    mesajlar.SetMissingBindRequiredValueAccessor(alan => $"{alan} zorunludur.");
+    mesajlar.SetMissingKeyOrValueAccessor(() => "Değer zorunludur.");
+    mesajlar.SetUnknownValueIsInvalidAccessor(alan => $"{alan} için geçerli bir değer girin.");
 
     // Her POST için antiforgery token zorunlu.
     options.Filters.Add(new Microsoft.AspNetCore.Mvc.AutoValidateAntiforgeryTokenAttribute());
@@ -96,6 +111,9 @@ app.UseRequestLocalization(new RequestLocalizationOptions
     SupportedCultures = [trKulturu],
     SupportedUICultures = [trKulturu]
 });
+
+// MapStaticAssets sadece derleme zamanındaki dosyaları sunar; kullanıcının sonradan yüklediği fotoğraflar için gerekli.
+app.UseStaticFiles();
 
 app.UseRouting();
 

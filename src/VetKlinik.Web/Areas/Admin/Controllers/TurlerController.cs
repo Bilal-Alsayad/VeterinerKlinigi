@@ -48,7 +48,7 @@ public class TurlerController : AdminControllerBase
         return View("Form", vm);
     }
 
-    public async Task<IActionResult> Edit(int id)
+    public async Task<IActionResult> Edit([FromRoute] int id)
     {
         var tur = await _turler.GetirAsync(id);
         if (tur is null)
@@ -62,7 +62,7 @@ public class TurlerController : AdminControllerBase
     }
 
     [HttpPost]
-    public async Task<IActionResult> Edit(int id, TurFormVM vm)
+    public async Task<IActionResult> Edit([FromRoute] int id, TurFormVM vm)
     {
         vm.Id = id;
         if (ModelState.IsValid)
@@ -85,7 +85,7 @@ public class TurlerController : AdminControllerBase
         return View("Form", vm);
     }
 
-    public async Task<IActionResult> Delete(int id)
+    public async Task<IActionResult> Delete([FromRoute] int id)
     {
         var tur = await _turler.GetirAsync(id);
         if (tur is null)
@@ -102,7 +102,7 @@ public class TurlerController : AdminControllerBase
     }
 
     [HttpPost, ActionName("Delete")]
-    public async Task<IActionResult> DeleteConfirmed(int id) =>
+    public async Task<IActionResult> DeleteConfirmed([FromRoute] int id) =>
         SonucYonlendir(await _turler.SilAsync(id), nameof(Index));
 
     private async Task UzmanliklariYukleAsync(TurFormVM vm) =>

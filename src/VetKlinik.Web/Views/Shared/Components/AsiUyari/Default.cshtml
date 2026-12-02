@@ -1,0 +1,10 @@
+@using VetKlinik.Web.Services
+@model List<AsiUyarisi>
+
+@if (Model.Count > 0)
+{
+    // Geciken aşı varsa rozet kırmızı, sadece yaklaşan varsa sarı.
+    var kirmizi = Model.Any(u => u.Gecikmis);
+    <span class="vk-badge @(kirmizi ? "vk-badge-reddedildi" : "vk-badge-bekliyor")"
+          title="@Model.Count aşı uyarısı">@Model.Count</span>
+}

@@ -482,5 +482,5 @@ $RECYCLE.BIN/
 *.swp
 
 # Kullanici yuklemeleri ve yerel ayarlar
-wwwroot/uploads/
+**/wwwroot/uploads/
 appsettings.*.local.json

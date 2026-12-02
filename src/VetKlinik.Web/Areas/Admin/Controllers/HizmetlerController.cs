@@ -51,7 +51,7 @@ public class HizmetlerController : AdminControllerBase
         return hata ?? View("Form", vm);
     }
 
-    public async Task<IActionResult> Edit(int id)
+    public async Task<IActionResult> Edit([FromRoute] int id)
     {
         var hizmet = await _hizmetler.GetirAsync(id);
         if (hizmet is null)
@@ -69,7 +69,7 @@ public class HizmetlerController : AdminControllerBase
     }
 
     [HttpPost]
-    public async Task<IActionResult> Edit(int id, HizmetFormVM vm)
+    public async Task<IActionResult> Edit([FromRoute] int id, HizmetFormVM vm)
     {
         vm.Id = id;
         var mevcut = await _hizmetler.GetirAsync(id);
@@ -100,7 +100,7 @@ public class HizmetlerController : AdminControllerBase
         return hata ?? View("Form", vm);
     }
 
-    public async Task<IActionResult> Delete(int id)
+    public async Task<IActionResult> Delete([FromRoute] int id)
     {
         var hizmet = await _hizmetler.GetirAsync(id);
         if (hizmet is null)
@@ -118,7 +118,7 @@ public class HizmetlerController : AdminControllerBase
     }
 
     [HttpPost, ActionName("Delete")]
-    public async Task<IActionResult> DeleteConfirmed(int id) =>
+    public async Task<IActionResult> DeleteConfirmed([FromRoute] int id) =>
         SonucYonlendir(await _hizmetler.PasifeAlAsync(id), nameof(Index));
 
     private static HizmetGirdisi Girdi(HizmetFormVM vm) =>

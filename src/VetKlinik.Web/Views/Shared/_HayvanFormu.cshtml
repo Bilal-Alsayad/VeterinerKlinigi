@@ -1,0 +1,70 @@
+@model HayvanFormVM
+@{
+    var yeni = Model.Id == 0;
+}
+
+<div class="card vk-form-card">
+    <form method="post" enctype="multipart/form-data" asp-controller="@Model.Controller" asp-action="@(yeni ? "Ekle" : "Duzenle")" asp-route-id="@(yeni ? null : Model.Id)">
+        <div class="card-body">
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+            <div class="row g-3 mb-3">
+                <div class="col-sm-6">
+                    <label asp-for="Ad" class="form-label"></label>
+                    <input asp-for="Ad" class="form-control" />
+                    <span asp-validation-for="Ad" class="text-danger small"></span>
+                </div>
+                <div class="col-sm-6">
+                    <label asp-for="TurId" class="form-label"></label>
+                    <select asp-for="TurId" asp-items="Model.Turler" class="form-select">
+                        <option value="">Seçin</option>
+                    </select>
+                    <span asp-validation-for="TurId" class="text-danger small"></span>
+                </div>
+            </div>
+            <div class="row g-3 mb-3">
+                <div class="col-sm-6">
+                    <label asp-for="Irk" class="form-label"></label>
+                    <input asp-for="Irk" class="form-control" />
+                    <span asp-validation-for="Irk" class="text-danger small"></span>
+                </div>
+                <div class="col-sm-3">
+                    <label asp-for="DogumTarihi" class="form-label"></label>
+                    <input asp-for="DogumTarihi" type="date" max="@DateTime.Today.ToString("yyyy-MM-dd")" class="form-control" />
+                    <span asp-validation-for="DogumTarihi" class="text-danger small"></span>
+                </div>
+                <div class="col-sm-3">
+                    <label asp-for="Kilo" class="form-label"></label>
+                    <input asp-for="Kilo" type="text" inputmode="decimal" class="form-control" />
+                    <span asp-validation-for="Kilo" class="text-danger small"></span>
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Foto" class="form-label"></label>
+                @if (!string.IsNullOrEmpty(Model.MevcutFotoYolu))
+                {
+                    <div class="mb-2 d-flex align-items-center gap-2">
+                        <img class="vk-pet-thumb" src="~/@Model.MevcutFotoYolu" alt="Mevcut fotoğraf" />
+                        <span class="vk-helper-text">Yeni dosya seçerseniz bu fotoğraf değişir.</span>
+                    </div>
+                }
+                <input asp-for="Foto" type="file" accept=".jpg,.jpeg,.png,.webp" class="form-control" />
+                <div id="foto-uyari" class="text-danger small"></div>
+                <div class="form-text">JPG, PNG veya WEBP, en fazla 2 MB.</div>
+            </div>
+
+            @if (Model.AktiflikGoster)
+            {
+                <div class="form-check">
+                    <input asp-for="IsActive" class="form-check-input" />
+                    <label asp-for="IsActive" class="form-check-label"></label>
+                </div>
+            }
+        </div>
+        <div class="card-footer d-flex gap-2">
+            <button type="submit" class="btn btn-primary">Kaydet</button>
+            <a class="btn btn-link text-secondary text-decoration-none" asp-controller="@Model.Controller" asp-action="@(yeni ? "Index" : "Detay")" asp-route-id="@(yeni ? null : Model.Id)">Vazgeç</a>
+        </div>
+    </form>
+</div>

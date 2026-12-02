@@ -1,0 +1,129 @@
+@using VetKlinik.Web.Services
+@model HayvanDetayi
+
+@* Hayvan sayfasının ortak gövdesi: üye (Layout A), hekim ve admin (Layout B) aynı partial'ı kullanır. *@
+<div class="card mb-4">
+    <div class="card-body d-flex flex-wrap gap-4 align-items-center">
+        @if (!string.IsNullOrEmpty(Model.FotoYolu))
+        {
+            <img class="vk-pet-photo" src="~/@Model.FotoYolu" alt="@Model.Ad fotoğrafı" />
+        }
+        else
+        {
+            <div class="vk-pet-photo vk-pet-placeholder" aria-hidden="true"><i class="bi bi-heart-pulse"></i></div>
+        }
+
+        <div class="flex-grow-1">
+            <h1 class="vk-page-title">
+                @Model.Ad
+                @if (!Model.IsActive) { <span class="vk-badge vk-badge-pasif ms-2">Pasif</span> }
+            </h1>
+            <div class="text-secondary mb-2">@Model.TurAd · @Model.Irk</div>
+            <div class="row g-3">
+                <div class="col-6 col-md-3"><div class="vk-helper-text">Yaş</div><div class="fw-medium">@Model.Yas</div></div>
+                <div class="col-6 col-md-3"><div class="vk-helper-text">Doğum tarihi</div><div class="fw-medium vk-tabular">@Model.DogumTarihi.ToString("dd.MM.yyyy")</div></div>
+                <div class="col-6 col-md-3"><div class="vk-helper-text">Kilo</div><div class="fw-medium vk-tabular">@Model.Kilo.ToString("0.##") kg</div></div>
+                <div class="col-6 col-md-3"><div class="vk-helper-text">Sahibi</div><div class="fw-medium">@Model.SahipAdSoyad</div></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="card mb-4">
+            <div class="card-header d-flex align-items-center justify-content-between">
+                <h2 class="vk-section-title">Aşı takvimi</h2>
+                @if (Model.AsiYonetebilir)
+                {
+                    <a class="btn btn-sm btn-primary" asp-area="" asp-controller="AsiKayitlari" asp-action="Ekle" asp-route-hayvanId="@Model.Id"><i class="bi bi-plus-lg me-1"></i>Aşı ekle</a>
+                }
+            </div>
+
+            <div class="card-body border-bottom">
+                <h3 class="fs-6 fw-semibold mb-2">Geciken aşılar</h3>
+                @if (Model.Takvim.Geciken.Count == 0)
+                {
+                    <div class="text-secondary small">Geciken aşı yok.</div>
+                }
+                @foreach (var a in Model.Takvim.Geciken)
+                {
+                    <div class="d-flex justify-content-between align-items-center py-1">
+                        <span>@a.AsiAdi</span>
+                        <span class="vk-badge vk-badge-reddedildi vk-tabular">Gecikti: @a.SonrakiDozTarihi!.Value.ToString("dd.MM.yyyy")</span>
+                    </div>
+                }
+            </div>
+
+            <div class="card-body border-bottom">
+                <h3 class="fs-6 fw-semibold mb-2">Yaklaşan aşılar</h3>
+                @if (Model.Takvim.Yaklasan.Count == 0)
+                {
+                    <div class="text-secondary small">Yaklaşan aşı yok.</div>
+                }
+                @foreach (var a in Model.Takvim.Yaklasan)
+                {
+                    <div class="d-flex justify-content-between align-items-center py-1">
+                        <span>@a.AsiAdi</span>
+                        @if (a.YediGunIcinde)
+                        {
+                            <span class="vk-badge vk-badge-bekliyor vk-tabular">7 gün içinde: @a.SonrakiDozTarihi.ToString("dd.MM.yyyy")</span>
+                        }
+                        else
+                        {
+                            <span class="text-secondary vk-tabular">@a.SonrakiDozTarihi.ToString("dd.MM.yyyy")</span>
+                        }
+                    </div>
+                }
+            </div>
+
+            <div class="card-body">
+                <h3 class="fs-6 fw-semibold mb-2">Geçmiş aşılar</h3>
+                @if (Model.Takvim.Gecmis.Count == 0)
+                {
+                    <div class="text-secondary small">Aşı kaydı yok.</div>
+                }
+                @foreach (var a in Model.Takvim.Gecmis)
+                {
+                    <div class="d-flex justify-content-between align-items-center py-1">
+                        <div>
+                            <span class="fw-medium">@a.AsiAdi</span>
+                            <span class="text-secondary vk-tabular ms-2">@a.YapildigiTarih.ToString("dd.MM.yyyy")</span>
+                        </div>
+                        @if (Model.AsiYonetebilir)
+                        {
+                            <div class="text-nowrap">
+                                <a class="btn btn-sm btn-outline-primary" asp-area="" asp-controller="AsiKayitlari" asp-action="Duzenle" asp-route-id="@a.Id">Düzenle</a>
+                                <a class="btn btn-sm btn-outline-danger" asp-area="" asp-controller="AsiKayitlari" asp-action="Sil" asp-route-id="@a.Id">Sil</a>
+                            </div>
+                        }
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        <div class="card">
+            <div class="card-header"><h2 class="vk-section-title">Muayene geçmişi</h2></div>
+            @if (Model.Muayeneler.Count == 0)
+            {
+                <div class="card-body text-secondary">Tamamlanmış muayene yok.</div>
+            }
+            @foreach (var m in Model.Muayeneler)
+            {
+                <div class="vk-list-row">
+                    <div class="d-flex justify-content-between">
+                        <span class="fw-medium">@m.HizmetAd</span>
+                        <span class="text-secondary vk-tabular">@m.Tarih.ToString("dd.MM.yyyy")</span>
+                    </div>
+                    <div class="vk-helper-text">@m.HekimAdSoyad</div>
+                    @if (!string.IsNullOrWhiteSpace(m.Not))
+                    {
+                        <div class="mt-1">@m.Not</div>
+                    }
+                </div>
+            }
+        </div>
+    </div>
+</div>

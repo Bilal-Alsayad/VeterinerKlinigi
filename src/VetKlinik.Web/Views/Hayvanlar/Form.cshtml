@@ -1,0 +1,16 @@
+@model HayvanFormVM
+@{
+    ViewData["Title"] = "Evcil hayvanı düzenle";
+    ViewData["Bolum"] = "Evcil Hayvanlar";
+}
+
+<div class="mb-4">
+    <h1 class="vk-page-title">@ViewData["Title"]</h1>
+</div>
+
+<partial name="_HayvanFormu" model="Model" />
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/foto-kontrol.js" asp-append-version="true"></script>
+}

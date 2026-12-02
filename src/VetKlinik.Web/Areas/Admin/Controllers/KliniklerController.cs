@@ -15,7 +15,7 @@ public class KliniklerController : AdminControllerBase
 
     public async Task<IActionResult> Index() => View(await _klinikler.ListeleAsync());
 
-    public async Task<IActionResult> Details(int id)
+    public async Task<IActionResult> Details([FromRoute] int id)
     {
         var klinik = await _klinikler.GetirAsync(id);
         return klinik is null ? NotFound() : View(klinik);
@@ -41,7 +41,7 @@ public class KliniklerController : AdminControllerBase
         return FormHatasi(sonuc.HataTuru, sonuc.Mesaj) ?? View("Form", vm);
     }
 
-    public async Task<IActionResult> Edit(int id)
+    public async Task<IActionResult> Edit([FromRoute] int id)
     {
         var klinik = await _klinikler.GetirAsync(id);
         if (klinik is null)
@@ -57,7 +57,7 @@ public class KliniklerController : AdminControllerBase
 
     // Kayıt numarası formdaki gizli alandan değil adresten (route) alınır; oynanırsa etkisi olmaz.
     [HttpPost]
-    public async Task<IActionResult> Edit(int id, KlinikFormVM vm)
+    public async Task<IActionResult> Edit([FromRoute] int id, KlinikFormVM vm)
     {
         vm.Id = id;
         if (!ModelState.IsValid)
@@ -75,7 +75,7 @@ public class KliniklerController : AdminControllerBase
         return FormHatasi(sonuc) ?? View("Form", vm);
     }
 
-    public async Task<IActionResult> Delete(int id)
+    public async Task<IActionResult> Delete([FromRoute] int id)
     {
         var klinik = await _klinikler.GetirAsync(id);
         if (klinik is null)
@@ -93,10 +93,10 @@ public class KliniklerController : AdminControllerBase
     }
 
     [HttpPost, ActionName("Delete")]
-    public async Task<IActionResult> DeleteConfirmed(int id) =>
+    public async Task<IActionResult> DeleteConfirmed([FromRoute] int id) =>
         SonucYonlendir(await _klinikler.PasifeAlAsync(id), nameof(Index));
 
-    public async Task<IActionResult> CalismaSaatleri(int id)
+    public async Task<IActionResult> CalismaSaatleri([FromRoute] int id)
     {
         var klinik = await _klinikler.GetirAsync(id);
         if (klinik is null)
@@ -118,7 +118,7 @@ public class KliniklerController : AdminControllerBase
     }
 
     [HttpPost]
-    public async Task<IActionResult> CalismaSaatleri(int id, CalismaSaatleriVM vm)
+    public async Task<IActionResult> CalismaSaatleri([FromRoute] int id, CalismaSaatleriVM vm)
     {
         vm.KlinikId = id;
         if (!ModelState.IsValid)
@@ -141,7 +141,7 @@ public class KliniklerController : AdminControllerBase
     }
 
     [HttpPost]
-    public async Task<IActionResult> TatilEkle(int id, TatilVM vm)
+    public async Task<IActionResult> TatilEkle([FromRoute] int id, TatilVM vm)
     {
         if (!ModelState.IsValid)
         {
@@ -154,6 +154,6 @@ public class KliniklerController : AdminControllerBase
     }
 
     [HttpPost]
-    public async Task<IActionResult> TatilSil(int id, int tatilId) =>
+    public async Task<IActionResult> TatilSil([FromRoute] int id, int tatilId) =>
         SonucYonlendir(await _klinikler.TatilSilAsync(id, tatilId), nameof(Details), new { id });
 }

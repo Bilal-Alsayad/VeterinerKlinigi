@@ -13,3 +13,43 @@
 .vk-form-card {
     max-width: 720px;
 }
+
+/* Evcil hayvan fotoğrafları: küçük (liste) ve büyük (detay) yuvarlak; foto yoksa ikonlu yer tutucu */
+.vk-pet-photo,
+.vk-pet-thumb {
+    object-fit: cover;
+    border-radius: 50%;
+    flex-shrink: 0;
+}
+
+.vk-pet-photo {
+    width: 112px;
+    height: 112px;
+}
+
+.vk-pet-thumb {
+    width: 56px;
+    height: 56px;
+}
+
+.vk-pet-thumb-sm {
+    width: 36px;
+    height: 36px;
+}
+
+.vk-pet-placeholder {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: var(--vk-primary-soft);
+    color: var(--vk-primary-soft-text);
+    font-size: 1.5rem;
+}
+
+.vk-pet-photo.vk-pet-placeholder {
+    font-size: 2.5rem;
+}
+
+.vk-pet-thumb-sm.vk-pet-placeholder {
+    font-size: 1rem;
+}

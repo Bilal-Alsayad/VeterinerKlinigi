@@ -35,7 +35,7 @@ public class HekimlerController : AdminControllerBase
         return View(await _hekimler.ListeleAsync(klinikId));
     }
 
-    public async Task<IActionResult> Details(int id)
+    public async Task<IActionResult> Details([FromRoute] int id)
     {
         var hekim = await _hekimler.GetirAsync(id);
         if (hekim is null)
@@ -90,7 +90,7 @@ public class HekimlerController : AdminControllerBase
         return View(vm);
     }
 
-    public async Task<IActionResult> Edit(int id)
+    public async Task<IActionResult> Edit([FromRoute] int id)
     {
         var hekim = await _hekimler.GetirAsync(id);
         if (hekim is null)
@@ -115,7 +115,7 @@ public class HekimlerController : AdminControllerBase
     }
 
     [HttpPost]
-    public async Task<IActionResult> Edit(int id, HekimDuzenleVM vm)
+    public async Task<IActionResult> Edit([FromRoute] int id, HekimDuzenleVM vm)
     {
         vm.Id = id;
         var hekim = await _hekimler.GetirAsync(id);
@@ -148,7 +148,7 @@ public class HekimlerController : AdminControllerBase
         return View(vm);
     }
 
-    public async Task<IActionResult> Delete(int id)
+    public async Task<IActionResult> Delete([FromRoute] int id)
     {
         var hekim = await _hekimler.GetirAsync(id);
         if (hekim is null)
@@ -166,11 +166,11 @@ public class HekimlerController : AdminControllerBase
     }
 
     [HttpPost, ActionName("Delete")]
-    public async Task<IActionResult> DeleteConfirmed(int id) =>
+    public async Task<IActionResult> DeleteConfirmed([FromRoute] int id) =>
         SonucYonlendir(await _hekimler.PasifeAlAsync(id), nameof(Index));
 
     [HttpPost]
-    public async Task<IActionResult> MusaitlikEkle(int id, MusaitlikFormVM vm)
+    public async Task<IActionResult> MusaitlikEkle([FromRoute] int id, MusaitlikFormVM vm)
     {
         if (!ModelState.IsValid)
         {
@@ -183,11 +183,11 @@ public class HekimlerController : AdminControllerBase
     }
 
     [HttpPost]
-    public async Task<IActionResult> MusaitlikSil(int id, int musaitlikId) =>
+    public async Task<IActionResult> MusaitlikSil([FromRoute] int id, int musaitlikId) =>
         SonucYonlendir(await _takvim.MusaitlikSilAsync(id, musaitlikId, (await _baglam.GetirAsync())!), nameof(Details), new { id });
 
     [HttpPost]
-    public async Task<IActionResult> IzinEkle(int id, IzinFormVM vm)
+    public async Task<IActionResult> IzinEkle([FromRoute] int id, IzinFormVM vm)
     {
         if (!ModelState.IsValid)
         {
@@ -200,7 +200,7 @@ public class HekimlerController : AdminControllerBase
     }
 
     [HttpPost]
-    public async Task<IActionResult> IzinSil(int id, int izinId) =>
+    public async Task<IActionResult> IzinSil([FromRoute] int id, int izinId) =>
         SonucYonlendir(await _takvim.IzinSilAsync(id, izinId, (await _baglam.GetirAsync())!), nameof(Details), new { id });
 
     private async Task SecenekleriYukleAsync(HekimOlusturVM vm)

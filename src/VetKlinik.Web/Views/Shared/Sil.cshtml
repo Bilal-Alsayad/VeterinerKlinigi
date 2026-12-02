@@ -1,5 +1,9 @@
 @model VetKlinik.Web.Models.ViewModels.SilOnayVM
 @{
+    // Admin ve hekim panel iskeletini, üye normal iskeleti görür (bu görünüm ortak olduğu için burada seçiyoruz).
+    Layout = User.IsInRole(VetKlinik.Web.Models.Roller.Admin) || User.IsInRole(VetKlinik.Web.Models.Roller.Veteriner)
+        ? "~/Views/Shared/_PanelLayout.cshtml"
+        : "~/Views/Shared/_Layout.cshtml";
     ViewData["Title"] = $"{Model.Baslik} - {Model.Dugme}";
     ViewData["Bolum"] = Model.Baslik;
 }
