@@ -2,6 +2,7 @@ using System.Globalization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Localization;
 using Microsoft.EntityFrameworkCore;
+using Scalar.AspNetCore;
 using VetKlinik.Web.Data;
 using VetKlinik.Web.Infrastructure;
 using VetKlinik.Web.Models.Entities;
@@ -114,6 +115,9 @@ builder.Services.AddProblemDetails();
 builder.Services.Configure<Microsoft.AspNetCore.Mvc.JsonOptions>(o =>
     o.JsonSerializerOptions.Converters.Add(new System.Text.Json.Serialization.JsonStringEnumConverter()));
 
+// OpenAPI belgesi (.NET yerleşik) ve Scalar arayüzü: /openapi/v1.json ve /scalar
+builder.Services.AddOpenApi();
+
 var app = builder.Build();
 
 // Açılışta migration'lar uygulanır, sonra başlangıç verileri yüklenir.
@@ -158,6 +162,10 @@ app.MapAreaControllerRoute(
     .WithStaticAssets();
 
 app.MapControllers(); // attribute route kullanan /api controller'ları
+
+// API dokümantasyonu sunum için her ortamda açık.
+app.MapOpenApi();
+app.MapScalarApiReference();
 
 app.MapControllerRoute(
     name: "default",

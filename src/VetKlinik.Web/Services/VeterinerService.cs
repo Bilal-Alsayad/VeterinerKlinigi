@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using VetKlinik.Web.Data;
 using VetKlinik.Web.Models;
+using VetKlinik.Web.Models.Dtos;
 using VetKlinik.Web.Models.Entities;
 
 namespace VetKlinik.Web.Services;
@@ -18,6 +19,10 @@ public record VeterinerOzeti(
 public interface IVeterinerService
 {
     Task<List<VeterinerOzeti>> ListeleAsync(int? klinikId);
+
+    // Herkese açık (API): aktif kliniklerdeki aktif hekimler. Verilen her filtre sorguya bir Where ekler.
+    Task<List<VeterinerDto>> AktifleriAraAsync(int? klinikId, int? uzmanlikId, int? hizmetId);
+
     Task<Veteriner?> GetirAsync(int id);
     Task<IslemSonucu<int>> OlusturAsync(VeterinerOlusturGirdisi girdi);
     Task<IslemSonucu> GuncelleAsync(int id, VeterinerGuncelleGirdisi girdi);
@@ -59,6 +64,44 @@ public class VeterinerService : IVeterinerService
         return satirlar
             .Select(v => new VeterinerOzeti(v.Id, $"{v.Ad} {v.Soyad}", v.Email, v.Unvan, v.KlinikAd,
                 string.Join(", ", v.Uzmanliklar), v.HizmetSayisi, v.IsActive))
+            .ToList();
+    }
+
+    public async Task<List<VeterinerDto>> AktifleriAraAsync(int? klinikId, int? uzmanlikId, int? hizmetId)
+    {
+        var sorgu = _db.Veterinerler.AsNoTracking().Where(v => v.IsActive && v.Klinik.IsActive);
+
+        if (klinikId is int klinik)
+        {
+            sorgu = sorgu.Where(v => v.KlinikId == klinik);
+        }
+
+        if (uzmanlikId is int uzmanlik)
+        {
+            sorgu = sorgu.Where(v => v.Uzmanliklar.Any(u => u.Id == uzmanlik));
+        }
+
+        if (hizmetId is int hizmet)
+        {
+            sorgu = sorgu.Where(v => v.Hizmetler.Any(h => h.Id == hizmet && h.IsActive));
+        }
+
+        var satirlar = await sorgu
+            .OrderBy(v => v.Klinik.Ad).ThenBy(v => v.User.Ad).ThenBy(v => v.User.Soyad)
+            .Select(v => new
+            {
+                v.Id,
+                v.User.Ad,
+                v.User.Soyad,
+                v.Unvan,
+                v.KlinikId,
+                KlinikAd = v.Klinik.Ad,
+                Uzmanliklar = v.Uzmanliklar.Select(u => u.Ad).OrderBy(a => a).ToList()
+            })
+            .ToListAsync();
+
+        return satirlar
+            .Select(v => new VeterinerDto(v.Id, $"{v.Ad} {v.Soyad}", v.Unvan, v.KlinikId, v.KlinikAd, v.Uzmanliklar))
             .ToList();
     }
 

@@ -1,3 +1,8 @@
+using System.ComponentModel.DataAnnotations;
+using System.Text.Json.Serialization;
+using VetKlinik.Web.Infrastructure;
+using VetKlinik.Web.Models.Entities;
+
 namespace VetKlinik.Web.Models.Dtos;
 
 // API'nin dışarı verdiği veriler. Entity asla doğrudan döndürülmez: e-posta, kullanıcı id gibi alanlar sızmasın.
@@ -8,3 +13,32 @@ public record UygunHekimDto(int VeterinerId, string AdSoyad, string? Unvan, IRea
 
 // Mesaj doluysa liste neden boş (örn. "Klinik bu tarihte tatil.").
 public record UygunSaatlerDto(string? Mesaj, IReadOnlyList<UygunHekimDto> Hekimler);
+
+// ---- M7 ----
+
+public record VeterinerDto(int Id, string AdSoyad, string? Unvan, int KlinikId, string KlinikAdi, IReadOnlyList<string> Uzmanliklar);
+
+public record AsiDto(int Id, string AsiAdi, DateOnly YapildigiTarih, DateOnly? SonrakiDozTarihi);
+
+public record YaklasanAsiDto(int Id, string AsiAdi, DateOnly YapildigiTarih, DateOnly SonrakiDozTarihi, bool YediGunIcinde);
+
+public record AsiTakvimiDto(IReadOnlyList<AsiDto> Gecmis, IReadOnlyList<YaklasanAsiDto> Yaklasan, IReadOnlyList<AsiDto> Geciken);
+
+public record HizmetRaporuDto(
+    int HizmetId, string HizmetAdi, string KlinikAdi,
+    int Toplam, int Bekliyor, int Onaylandi, int Reddedildi, int Tamamlandi, int Iptal, decimal Ciro);
+
+// POST /api/randevular gövdesi. Başlangıç "yyyy-MM-ddTHH:mm" (klinikteki yerel saat).
+public record RandevuOlusturDto(
+    [Range(1, int.MaxValue, ErrorMessage = "Evcil hayvan seçilmelidir.")] int EvcilHayvanId,
+    [Range(1, int.MaxValue, ErrorMessage = "Hizmet seçilmelidir.")] int HizmetId,
+    [Range(1, int.MaxValue, ErrorMessage = "Hekim seçilmelidir.")] int VeterinerId,
+    [property: JsonConverter(typeof(YerelZamanDonusturucu))] DateTime Baslangic);
+
+// Sahibin kimliği, e-posta gibi alanlar bilerek yok.
+public record RandevuDetayDto(
+    int Id, int EvcilHayvanId, string HayvanAdi, int HizmetId, string HizmetAdi,
+    int VeterinerId, string VeterinerAdSoyad, int KlinikId, string KlinikAdi,
+    [property: JsonConverter(typeof(YerelZamanDonusturucu))] DateTime Baslangic,
+    [property: JsonConverter(typeof(YerelZamanDonusturucu))] DateTime Bitis,
+    int SureDakika, decimal Ucret, RandevuDurumu Durum, string? RedNedeni, string? MuayeneNotu);
