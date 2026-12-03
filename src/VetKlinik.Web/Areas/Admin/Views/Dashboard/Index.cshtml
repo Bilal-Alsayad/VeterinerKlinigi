@@ -1,4 +1,4 @@
-@model YonetimOzeti
+@model AdminDashboardVM
 @{
     ViewData["Title"] = "Dashboard";
     ViewData["Bolum"] = "Genel";
@@ -6,49 +6,93 @@
 
 <div class="mb-4">
     <h1 class="vk-page-title">Yönetim Özeti</h1>
-    <p class="text-secondary mb-0 vk-tabular">@DateTime.Today.ToString("dd.MM.yyyy") · Tüm kliniklerin genel durumu</p>
+    <p class="text-secondary mb-0 vk-tabular">@DateTime.Today.ToString("dd.MM.yyyy") · Tüm kliniklerin anlık operasyon durumu</p>
 </div>
 
 <div class="card mb-4 overflow-hidden">
     <div class="row g-0">
-        <div class="col-6 col-md-3 p-3 border-end">
+        <div class="col-6 col-md-4 col-xl-2 p-3 border-end border-bottom">
             <div class="text-uppercase fw-semibold text-secondary" style="font-size: 0.6875rem; letter-spacing: 0.05em;">Klinik</div>
-            <div class="fs-4 fw-bold vk-tabular mt-1">@Model.KlinikSayisi</div>
+            <div class="fs-4 fw-bold vk-tabular mt-1">@Model.Ozet.KlinikSayisi</div>
         </div>
-        <div class="col-6 col-md-3 p-3 border-end">
+        <div class="col-6 col-md-4 col-xl-2 p-3 border-end border-bottom">
             <div class="text-uppercase fw-semibold text-secondary" style="font-size: 0.6875rem; letter-spacing: 0.05em;">Hekim</div>
-            <div class="fs-4 fw-bold vk-tabular mt-1">@Model.HekimSayisi</div>
+            <div class="fs-4 fw-bold vk-tabular mt-1">@Model.Ozet.HekimSayisi</div>
         </div>
-        <div class="col-6 col-md-3 p-3 border-end">
+        <div class="col-6 col-md-4 col-xl-2 p-3 border-end border-bottom">
             <div class="text-uppercase fw-semibold text-secondary" style="font-size: 0.6875rem; letter-spacing: 0.05em;">Üye</div>
-            <div class="fs-4 fw-bold vk-tabular mt-1">@Model.UyeSayisi</div>
+            <div class="fs-4 fw-bold vk-tabular mt-1">@Model.Ozet.UyeSayisi</div>
         </div>
-        <div class="col-6 col-md-3 p-3">
+        <div class="col-6 col-md-4 col-xl-2 p-3 border-end border-bottom">
             <div class="text-uppercase fw-semibold text-secondary" style="font-size: 0.6875rem; letter-spacing: 0.05em;">Evcil Hayvan</div>
-            <div class="fs-4 fw-bold vk-tabular mt-1">@Model.HayvanSayisi</div>
+            <div class="fs-4 fw-bold vk-tabular mt-1">@Model.Ozet.HayvanSayisi</div>
+        </div>
+        <div class="col-6 col-md-4 col-xl-2 p-3 border-end border-bottom">
+            <div class="text-uppercase fw-semibold text-secondary" style="font-size: 0.6875rem; letter-spacing: 0.05em;">Bugünkü Randevu</div>
+            <div class="fs-4 fw-bold vk-tabular mt-1">@Model.BugunSayisi</div>
+        </div>
+        <div class="col-6 col-md-4 col-xl-2 p-3 border-bottom" style="@(Model.BekleyenSayisi > 0 ? "background-color: #FFFBEB;" : "")">
+            <div class="text-uppercase fw-semibold" style="font-size: 0.6875rem; letter-spacing: 0.05em; @(Model.BekleyenSayisi > 0 ? "color: #92400E;" : "color: #64748B;")">Onay Bekleyen</div>
+            <div class="fs-4 fw-bold vk-tabular mt-1" style="@(Model.BekleyenSayisi > 0 ? "color: #92400E;" : "")">@Model.BekleyenSayisi</div>
         </div>
     </div>
 </div>
 
-<div class="row g-3">
-    <div class="col-md-6 col-xl-3">
-        <a class="card h-100 text-decoration-none" asp-controller="Klinikler" asp-action="Index">
-            <div class="card-body"><i class="bi bi-building fs-4 text-primary"></i><div class="fw-semibold mt-2 text-body">Klinikler</div><div class="vk-helper-text">Saatler ve tatiller</div></div>
-        </a>
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="card h-100">
+            <div class="card-header d-flex align-items-center justify-content-between">
+                <h2 class="vk-section-title">Bugünkü Randevular</h2>
+                <a class="small text-decoration-none fw-medium" asp-area="" asp-controller="Randevular" asp-action="Index">Tüm Randevular</a>
+            </div>
+            <div class="table-responsive">
+                <table class="table vk-table mb-0">
+                    <thead><tr><th>Saat</th><th>Klinik</th><th>Hekim</th><th>Hayvan</th><th>Hizmet</th><th>Durum</th></tr></thead>
+                    <tbody>
+                        @foreach (var s in Model.Bugun.OrderBy(s => s.Randevu.Baslangic))
+                        {
+                            var r = s.Randevu;
+                            <tr>
+                                <td class="vk-tabular fw-medium">@r.Baslangic.ToString("HH:mm")</td>
+                                <td>@r.Hizmet.Klinik.Ad</td>
+                                <td>@r.Veteriner.User.Ad @r.Veteriner.User.Soyad</td>
+                                <td>@r.EvcilHayvan.Ad</td>
+                                <td>@r.Hizmet.Ad</td>
+                                <td><partial name="_DurumRozeti" model="r.Durum" /></td>
+                            </tr>
+                        }
+                        @if (Model.Bugun.Count == 0)
+                        {
+                            <tr><td colspan="6" class="text-secondary">Bugün için randevu yok.</td></tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
     </div>
-    <div class="col-md-6 col-xl-3">
-        <a class="card h-100 text-decoration-none" asp-controller="Hizmetler" asp-action="Index">
-            <div class="card-body"><i class="bi bi-clipboard2-pulse fs-4 text-primary"></i><div class="fw-semibold mt-2 text-body">Hizmetler</div><div class="vk-helper-text">Süre ve ücretler</div></div>
-        </a>
-    </div>
-    <div class="col-md-6 col-xl-3">
-        <a class="card h-100 text-decoration-none" asp-controller="Hekimler" asp-action="Index">
-            <div class="card-body"><i class="bi bi-person-badge fs-4 text-primary"></i><div class="fw-semibold mt-2 text-body">Hekimler</div><div class="vk-helper-text">Müsaitlik ve izinler</div></div>
-        </a>
-    </div>
-    <div class="col-md-6 col-xl-3">
-        <a class="card h-100 text-decoration-none" asp-controller="Uzmanliklar" asp-action="Index">
-            <div class="card-body"><i class="bi bi-tags fs-4 text-primary"></i><div class="fw-semibold mt-2 text-body">Uzmanlıklar ve Türler</div><div class="vk-helper-text">Tanımlar</div></div>
-        </a>
+
+    <div class="col-lg-5">
+        <div class="card h-100">
+            <div class="card-header d-flex align-items-center justify-content-between">
+                <h2 class="vk-section-title">Onay Bekleyenler</h2>
+                <a class="small text-decoration-none fw-medium" asp-area="" asp-controller="Randevular" asp-action="Index" asp-route-durum="Bekliyor">Hepsini gör</a>
+            </div>
+            @if (Model.Bekleyenler.Count == 0)
+            {
+                <div class="card-body text-secondary">Onay bekleyen randevu yok.</div>
+            }
+            @foreach (var s in Model.Bekleyenler)
+            {
+                var r = s.Randevu;
+                <a class="vk-list-row d-flex align-items-center justify-content-between gap-2 text-decoration-none text-body"
+                   asp-area="" asp-controller="Randevular" asp-action="Detay" asp-route-id="@r.Id">
+                    <div>
+                        <div class="fw-semibold">@r.EvcilHayvan.Ad · @r.Hizmet.Ad</div>
+                        <div class="small text-secondary">@r.Veteriner.User.Ad @r.Veteriner.User.Soyad · @r.Hizmet.Klinik.Ad</div>
+                    </div>
+                    <span class="vk-tabular small text-nowrap">@r.Baslangic.ToString("dd.MM.yyyy HH:mm")</span>
+                </a>
+            }
+        </div>
     </div>
 </div>

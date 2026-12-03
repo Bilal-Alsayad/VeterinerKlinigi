@@ -1,0 +1,72 @@
+@* Reddet / Tamamla / Muayene notu pencereleri. Sayfada bir kez yer alır; butonlar data-id ile hangi randevu olduğunu söyler,
+   panel-randevu.js form adresindeki "/0" kısmını o id ile değiştirir. *@
+@{
+    var donus = Context.Request.Path + Context.Request.QueryString;
+}
+
+<div class="modal fade" id="reddetModal" tabindex="-1" aria-labelledby="reddetBaslik" aria-hidden="true">
+    <div class="modal-dialog">
+        <form class="modal-content" method="post" asp-controller="Randevular" asp-action="Reddet" asp-route-id="0">
+            <input type="hidden" name="donus" value="@donus" />
+            <div class="modal-header">
+                <h2 class="modal-title fs-5" id="reddetBaslik">Randevuyu reddet</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Kapat"></button>
+            </div>
+            <div class="modal-body">
+                <p class="text-secondary" data-ozet></p>
+                <label class="form-label" for="reddet-neden">Red nedeni (isteğe bağlı)</label>
+                <textarea class="form-control" id="reddet-neden" name="neden" rows="3" maxlength="500"></textarea>
+                <div class="form-text">Girerseniz üye bu nedeni görür.</div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-link text-secondary text-decoration-none" data-bs-dismiss="modal">Vazgeç</button>
+                <button type="submit" class="btn btn-danger">Reddet</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="modal fade" id="tamamlaModal" tabindex="-1" aria-labelledby="tamamlaBaslik" aria-hidden="true">
+    <div class="modal-dialog">
+        <form class="modal-content" method="post" asp-controller="Randevular" asp-action="Tamamla" asp-route-id="0">
+            <input type="hidden" name="donus" value="@donus" />
+            <div class="modal-header">
+                <h2 class="modal-title fs-5" id="tamamlaBaslik">Randevuyu tamamla</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Kapat"></button>
+            </div>
+            <div class="modal-body">
+                <p class="text-secondary" data-ozet></p>
+                <label class="form-label" for="tamamla-not">Muayene notu (isteğe bağlı)</label>
+                <textarea class="form-control" id="tamamla-not" name="not" rows="4" maxlength="2000"></textarea>
+                <div class="form-text">Notu daha sonra da ekleyebilir veya düzenleyebilirsiniz.</div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-link text-secondary text-decoration-none" data-bs-dismiss="modal">Vazgeç</button>
+                <button type="submit" class="btn btn-primary">Tamamla</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="modal fade" id="notModal" tabindex="-1" aria-labelledby="notBaslik" aria-hidden="true">
+    <div class="modal-dialog">
+        <form class="modal-content" method="post" asp-controller="Randevular" asp-action="Not" asp-route-id="0">
+            <input type="hidden" name="donus" value="@donus" />
+            <div class="modal-header">
+                <h2 class="modal-title fs-5" id="notBaslik">Muayene notu</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Kapat"></button>
+            </div>
+            <div class="modal-body">
+                <p class="text-secondary" data-ozet></p>
+                <label class="form-label" for="not-metin">Not</label>
+                <textarea class="form-control" id="not-metin" name="not" rows="5" maxlength="2000"></textarea>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-link text-secondary text-decoration-none" data-bs-dismiss="modal">Vazgeç</button>
+                <button type="submit" class="btn btn-primary">Kaydet</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script src="~/js/panel-randevu.js" asp-append-version="true"></script>

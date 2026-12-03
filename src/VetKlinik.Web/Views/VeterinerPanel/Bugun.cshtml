@@ -1,0 +1,58 @@
+@using VetKlinik.Web.Models.Entities
+@model BugunVM
+@{
+    ViewData["Title"] = "Bugün";
+    ViewData["Bolum"] = "Hekim Paneli";
+}
+
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+    <div>
+        <h1 class="vk-page-title">Bugün</h1>
+        <p class="text-secondary mb-0 vk-tabular">@Model.Tarih.ToString("dd.MM.yyyy") · Bugünkü randevularınız</p>
+    </div>
+    <a class="btn btn-outline-primary" asp-controller="Randevular" asp-action="Index">Tüm randevular</a>
+</div>
+
+<div class="card mb-4 overflow-hidden">
+    <div class="row g-0">
+        <div class="col-6 p-3 border-end">
+            <div class="text-uppercase fw-semibold text-secondary" style="font-size: 0.6875rem; letter-spacing: 0.05em;">Bugünkü randevu</div>
+            <div class="fs-4 fw-bold vk-tabular mt-1">@Model.Bugun.Count</div>
+        </div>
+        <div class="col-6 p-3" style="@(Model.BekleyenSayisi > 0 ? "background-color: #FFFBEB;" : "")">
+            <div class="text-uppercase fw-semibold" style="font-size: 0.6875rem; letter-spacing: 0.05em; @(Model.BekleyenSayisi > 0 ? "color: #92400E;" : "color: #64748B;")">Onay bekleyen</div>
+            <div class="fs-4 fw-bold vk-tabular mt-1" style="@(Model.BekleyenSayisi > 0 ? "color: #92400E;" : "")">@Model.BekleyenSayisi</div>
+            @if (Model.BekleyenSayisi > 0)
+            {
+                <a class="small text-decoration-none" asp-controller="Randevular" asp-action="Index" asp-route-durum="@RandevuDurumu.Bekliyor">Bekleyenleri gör</a>
+            }
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header"><h2 class="vk-section-title">Bugünkü randevular</h2></div>
+    @if (Model.Bugun.Count == 0)
+    {
+        <div class="card-body text-secondary">Bugün için randevunuz yok.</div>
+    }
+    @foreach (var s in Model.Bugun.OrderBy(s => s.Randevu.Baslangic))
+    {
+        var r = s.Randevu;
+        <div class="vk-list-row d-flex flex-wrap align-items-center justify-content-between gap-3">
+            <div class="d-flex align-items-center gap-3">
+                <div class="fw-bold fs-5 vk-tabular" style="min-width: 54px;">@r.Baslangic.ToString("HH:mm")</div>
+                <div>
+                    <div class="fw-semibold">@r.EvcilHayvan.Ad <span class="text-secondary fw-normal">· @r.Hizmet.Ad</span></div>
+                    <div class="small text-secondary">@r.EvcilHayvan.Sahip.Ad @r.EvcilHayvan.Sahip.Soyad · @r.SureDakika dk</div>
+                </div>
+            </div>
+            <div class="d-flex align-items-center gap-2 flex-wrap">
+                <partial name="_DurumRozeti" model="r.Durum" />
+                <partial name="_RandevuIslemleri" model="s" />
+            </div>
+        </div>
+    }
+</div>
+
+<partial name="_RandevuModallari" />

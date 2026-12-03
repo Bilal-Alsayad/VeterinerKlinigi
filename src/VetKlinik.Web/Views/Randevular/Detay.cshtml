@@ -1,0 +1,83 @@
+@using VetKlinik.Web.Models
+@using VetKlinik.Web.Models.Entities
+@model RandevuSatiri
+@{
+    var r = Model.Randevu;
+    var admin = User.IsInRole(Roller.Admin);
+    ViewData["Title"] = "Randevu detayı";
+    ViewData["Bolum"] = "Randevular";
+    string? islemYapan = ViewBag.IslemYapan;
+}
+
+<div class="d-flex flex-wrap gap-2 justify-content-between align-items-center mb-3">
+    <a class="text-decoration-none small" asp-action="Index"><i class="bi bi-arrow-left me-1"></i>Randevulara dön</a>
+    @if (admin && (r.Durum == RandevuDurumu.Bekliyor || r.Durum == RandevuDurumu.Onaylandi))
+    {
+        <a class="btn btn-outline-primary btn-sm" asp-action="Duzenle" asp-route-id="@r.Id">Düzenle</a>
+    }
+</div>
+
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+    <div>
+        <h1 class="vk-page-title">@r.Hizmet.Ad</h1>
+        <p class="text-secondary mb-0 vk-tabular">@r.Baslangic.ToString("dd.MM.yyyy HH:mm") – @r.Bitis.ToString("HH:mm") · @r.SureDakika dk</p>
+    </div>
+    <partial name="_DurumRozeti" model="r.Durum" />
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="card mb-4">
+            <div class="card-header"><h2 class="vk-section-title">Randevu bilgileri</h2></div>
+            <div class="card-body">
+                <dl class="row mb-0">
+                    <dt class="col-sm-4 text-secondary fw-normal">Klinik</dt><dd class="col-sm-8">@r.Hizmet.Klinik.Ad</dd>
+                    <dt class="col-sm-4 text-secondary fw-normal">Hekim</dt><dd class="col-sm-8">@r.Veteriner.User.Ad @r.Veteriner.User.Soyad</dd>
+                    <dt class="col-sm-4 text-secondary fw-normal">Hayvan</dt>
+                    <dd class="col-sm-8"><a asp-controller="Hayvanlar" asp-action="Detay" asp-route-id="@r.EvcilHayvanId">@r.EvcilHayvan.Ad</a> (@r.EvcilHayvan.Tur.Ad)</dd>
+                    <dt class="col-sm-4 text-secondary fw-normal">Sahibi</dt><dd class="col-sm-8">@r.EvcilHayvan.Sahip.Ad @r.EvcilHayvan.Sahip.Soyad</dd>
+                    <dt class="col-sm-4 text-secondary fw-normal">Ücret</dt><dd class="col-sm-8 vk-tabular">@r.Ucret.ToString("C2")</dd>
+                    <dt class="col-sm-4 text-secondary fw-normal">Oluşturulma</dt><dd class="col-sm-8 vk-tabular">@r.OlusturmaTarihi.ToLocalTime().ToString("dd.MM.yyyy HH:mm")</dd>
+                    @if (r.IslemTarihi is not null)
+                    {
+                        <dt class="col-sm-4 text-secondary fw-normal">Son işlem</dt>
+                        <dd class="col-sm-8 vk-tabular">@r.IslemTarihi.Value.ToLocalTime().ToString("dd.MM.yyyy HH:mm")@(islemYapan is null ? "" : " · " + islemYapan)</dd>
+                    }
+                </dl>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-5">
+        <div class="card mb-4">
+            <div class="card-header"><h2 class="vk-section-title">Notlar</h2></div>
+            <div class="card-body">
+                @if (r.Durum == RandevuDurumu.Reddedildi)
+                {
+                    <div class="text-secondary small mb-1">Red nedeni</div>
+                    <div>@(string.IsNullOrWhiteSpace(r.RedNedeni) ? "Neden belirtilmedi." : r.RedNedeni)</div>
+                }
+                else if (r.Durum == RandevuDurumu.Tamamlandi)
+                {
+                    <div class="text-secondary small mb-1">Muayene notu</div>
+                    <div>@(string.IsNullOrWhiteSpace(r.MuayeneNotu) ? "Not girilmedi." : r.MuayeneNotu)</div>
+                }
+                else
+                {
+                    <span class="text-secondary">Henüz not yok.</span>
+                }
+            </div>
+        </div>
+        <div class="card">
+            <div class="card-header"><h2 class="vk-section-title">İşlemler</h2></div>
+            <div class="card-body">
+                <partial name="_RandevuIslemleri" model="Model" />
+                @if (admin)
+                {
+                    <div class="mt-3 text-end"><a class="btn btn-sm btn-outline-danger" asp-action="Sil" asp-route-id="@r.Id"><i class="bi bi-trash me-1"></i>Sil</a></div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+<partial name="_RandevuModallari" />

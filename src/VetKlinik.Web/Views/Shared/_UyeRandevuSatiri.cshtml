@@ -1,0 +1,39 @@
+@using VetKlinik.Web.Models.Entities
+@model RandevuSatiri
+@* Üyenin randevu satırı (Randevularım ve Panelim). İptal butonu sadece izin varsa görünür; sunucu yine de kontrol eder. *@
+@{
+    var r = Model.Randevu;
+    var hekim = $"{(string.IsNullOrEmpty(r.Veteriner.Unvan) ? "" : r.Veteriner.Unvan + " ")}{r.Veteriner.User.Ad} {r.Veteriner.User.Soyad}";
+}
+
+<div class="vk-list-row d-flex flex-wrap align-items-center justify-content-between gap-3">
+    <div class="d-flex align-items-center gap-3">
+        <div class="vk-date-block">
+            <span class="vk-day vk-tabular">@r.Baslangic.ToString("dd")</span>
+            <span class="vk-month">@r.Baslangic.ToString("MMM").ToUpper()</span>
+        </div>
+        <div>
+            <div class="fw-semibold">@r.Hizmet.Ad</div>
+            <div class="small text-secondary">@r.EvcilHayvan.Ad · @hekim · @r.Hizmet.Klinik.Ad</div>
+            <div class="small text-secondary vk-tabular"><i class="bi bi-clock me-1"></i>@r.Baslangic.ToString("HH:mm") – @r.Bitis.ToString("HH:mm") · @r.Ucret.ToString("C2")</div>
+            @if (r.Durum == RandevuDurumu.Reddedildi && !string.IsNullOrWhiteSpace(r.RedNedeni))
+            {
+                <div class="small text-danger mt-1"><i class="bi bi-info-circle me-1"></i>Red nedeni: @r.RedNedeni</div>
+            }
+            @if (r.Durum == RandevuDurumu.Tamamlandi && !string.IsNullOrWhiteSpace(r.MuayeneNotu))
+            {
+                <div class="small mt-1"><i class="bi bi-clipboard2-pulse me-1"></i>@r.MuayeneNotu</div>
+            }
+        </div>
+    </div>
+    <div class="d-flex align-items-center gap-2">
+        <partial name="_DurumRozeti" model="r.Durum" />
+        @if (Model.Iptalable)
+        {
+            <form method="post" asp-controller="Randevularim" asp-action="Iptal" asp-route-id="@r.Id"
+                  onsubmit="return confirm('Bu randevuyu iptal etmek istediğinize emin misiniz?');">
+                <button type="submit" class="btn btn-sm btn-outline-danger">İptal</button>
+            </form>
+        }
+    </div>
+</div>

@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using VetKlinik.Web.Data;
+using VetKlinik.Web.Models.Dtos;
 using VetKlinik.Web.Models.Entities;
 
 namespace VetKlinik.Web.Services;
@@ -15,6 +16,9 @@ public interface IHizmetService
     Task<IslemSonucu<int>> OlusturAsync(HizmetGirdisi girdi);
     Task<IslemSonucu> GuncelleAsync(int id, HizmetGirdisi girdi);
     Task<IslemSonucu> PasifeAlAsync(int id);
+
+    // Herkese açık: aktif kliniğin aktif hizmetleri (rezervasyon sayfası ve API için). Klinik yoksa/pasifse Bulunamadi.
+    Task<IslemSonucu<List<HizmetDto>>> KlinikHizmetleriAsync(int klinikId);
 }
 
 public class HizmetService : IHizmetService
@@ -89,6 +93,23 @@ public class HizmetService : IHizmetService
         hizmet.IsActive = false;
         await _db.SaveChangesAsync();
         return IslemSonucu.Basari("Hizmet pasife alındı.");
+    }
+
+    public async Task<IslemSonucu<List<HizmetDto>>> KlinikHizmetleriAsync(int klinikId)
+    {
+        if (!await _db.Klinikler.AnyAsync(k => k.Id == klinikId && k.IsActive))
+        {
+            return IslemSonucu<List<HizmetDto>>.Hata(HataTuru.Bulunamadi, "Klinik bulunamadı.");
+        }
+
+        // Sadece gereken sütunlar okunur (DTO sorgunun içinde oluşturulur).
+        var liste = await _db.Hizmetler
+            .AsNoTracking()
+            .Where(h => h.KlinikId == klinikId && h.IsActive)
+            .OrderBy(h => h.Ad)
+            .Select(h => new HizmetDto(h.Id, h.Ad, h.Aciklama, h.SureDakika, h.Ucret))
+            .ToListAsync();
+        return IslemSonucu<List<HizmetDto>>.Basari(liste);
     }
 
     private static string? Dogrula(HizmetGirdisi girdi)

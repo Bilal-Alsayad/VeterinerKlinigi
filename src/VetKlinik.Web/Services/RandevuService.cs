@@ -368,7 +368,7 @@ public class RandevuService : IRandevuService
         }
 
         // E11: üye için 24 saat kuralı; yönetici için sınır yok.
-        if (!ctx.IsAdmin && randevu.Baslangic - _saat.Simdi <= TimeSpan.FromHours(24))
+        if (!ctx.IsAdmin && !RandevuKurallari.IptalSuresiYeterli(randevu.Baslangic, _saat.Simdi))
         {
             return IslemSonucu<Randevu>.Hata(HataTuru.Gecersiz, "Randevuya 24 saatten az kaldığı için iptal edilemez.");
         }
@@ -448,6 +448,24 @@ public class RandevuService : IRandevuService
     // ------------------------------------------------------------------
     // Okuma
     // ------------------------------------------------------------------
+
+    public bool IptalEdilebilirMi(Randevu randevu, KullaniciBaglami ctx)
+    {
+        if (randevu.Durum != RandevuDurumu.Bekliyor && randevu.Durum != RandevuDurumu.Onaylandi)
+        {
+            return false;
+        }
+
+        if (ctx.IsAdmin)
+        {
+            return true;
+        }
+
+        return randevu.EvcilHayvan.SahipId == ctx.UserId && RandevuKurallari.IptalSuresiYeterli(randevu.Baslangic, _saat.Simdi);
+    }
+
+    public bool TamamlanabilirMi(Randevu randevu) =>
+        randevu.Durum == RandevuDurumu.Onaylandi && _saat.Simdi >= randevu.Baslangic;
 
     public async Task<IslemSonucu<Randevu>> GetirAsync(int randevuId, KullaniciBaglami ctx)
     {
@@ -668,6 +686,7 @@ public class RandevuService : IRandevuService
     private IQueryable<Randevu> RandevuSorgusu(KullaniciBaglami ctx) =>
         _db.GorunurRandevular(ctx)
             .Include(r => r.EvcilHayvan).ThenInclude(h => h.Tur)
+            .Include(r => r.EvcilHayvan).ThenInclude(h => h.Sahip)
             .Include(r => r.Hizmet).ThenInclude(h => h.Klinik)
             .Include(r => r.Veteriner).ThenInclude(v => v.User);
 
@@ -698,6 +717,10 @@ public class RandevuService : IRandevuService
 // Veritabanına dokunmayan kural metotları. Hem KontrolEtAsync hem uygun saat listesi aynı metotları kullanır.
 internal static class RandevuKurallari
 {
+    // E11: iptal için randevuya 24 saatten FAZLA kalmış olmalı (tam 24 saat kalmışsa iptal edilemez).
+    public static bool IptalSuresiYeterli(DateTime baslangic, DateTime simdi) =>
+        baslangic - simdi > TimeSpan.FromHours(24);
+
     // Klinik o gün ve saatte açık değilse hata metni, uygunsa null.
     public static string? KlinikSaatHatasi(IEnumerable<KlinikCalismaSaati> gunSaatleri, DateTime baslangic, DateTime bitis)
     {

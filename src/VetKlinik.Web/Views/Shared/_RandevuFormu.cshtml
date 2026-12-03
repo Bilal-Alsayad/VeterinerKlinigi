@@ -1,0 +1,102 @@
+@model RandevuFormVM
+@* Randevu formu (üye "Randevu Al" ve admin oluştur/düzenle). Klinik -> hizmet -> hayvan -> tarih -> boş saatler.
+   Hizmetler ve saatler AJAX ile /api uçlarından gelir (randevu-formu.js). Gönderim normal bir MVC POST'tur;
+   sunucu RandevuService ile her şeyi yeniden doğrular. Düğmeler sadece kolaylık. *@
+@{
+    var yeni = Model.Id == 0;
+    var bugun = DateTime.Today.ToString("yyyy-MM-dd");
+}
+
+<form id="randevu-formu" method="post" asp-controller="@Model.Controller" asp-action="@Model.Action" asp-route-id="@(yeni ? null : Model.Id)"
+      data-api-hizmetler="@Url.Content("~/api/klinikler/__id__/hizmetler")"
+      data-api-saatler="@Url.Content("~/api/hizmetler/__id__/uygun-hekimler")"
+      data-sec-hizmet="@Model.HizmetId" data-sec-vet="@Model.VeterinerId"
+      data-sec-saat="@(Model.Saat?.ToString("HH:mm"))">
+
+    <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+    <div class="row g-4 align-items-start">
+        <div class="col-lg-8 d-flex flex-column gap-4">
+
+            <section class="card">
+                <div class="card-header"><h2 class="vk-section-title">1. Klinik ve hizmet</h2></div>
+                <div class="card-body d-flex flex-column gap-3">
+                    <div>
+                        <label asp-for="KlinikId" class="form-label vk-req"></label>
+                        <select asp-for="KlinikId" asp-items="Model.Klinikler" class="form-select">
+                            <option value="">Klinik seçin</option>
+                        </select>
+                        <span asp-validation-for="KlinikId" class="text-danger small"></span>
+                    </div>
+                    <div>
+                        <div class="form-label vk-req mb-2">Hizmet</div>
+                        <div class="row g-3" id="hizmet-listesi" aria-live="polite">
+                            <div class="col-12 text-secondary small">Önce bir klinik seçin.</div>
+                        </div>
+                        <input type="hidden" asp-for="HizmetId" />
+                        <span asp-validation-for="HizmetId" class="text-danger small"></span>
+                    </div>
+                </div>
+            </section>
+
+            <section class="card">
+                <div class="card-header"><h2 class="vk-section-title">2. Evcil hayvan ve tarih</h2></div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        <div class="col-sm-7">
+                            <label asp-for="EvcilHayvanId" class="form-label vk-req"></label>
+                            <select asp-for="EvcilHayvanId" asp-items="Model.Hayvanlar" class="form-select">
+                                <option value="">Hayvan seçin</option>
+                            </select>
+                            <span asp-validation-for="EvcilHayvanId" class="text-danger small"></span>
+                            @if (Model.Hayvanlar.Count == 0)
+                            {
+                                <div class="form-text">Önce <a asp-controller="Hayvanlarim" asp-action="Ekle">evcil hayvan ekleyin</a>.</div>
+                            }
+                        </div>
+                        <div class="col-sm-5">
+                            <label asp-for="Tarih" class="form-label vk-req"></label>
+                            <input asp-for="Tarih" type="date" min="@bugun" class="form-control" />
+                            <span asp-validation-for="Tarih" class="text-danger small"></span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="card">
+                <div class="card-header"><h2 class="vk-section-title">3. Hekim ve saat</h2></div>
+                <div class="card-body">
+                    @if (!string.IsNullOrEmpty(Model.MevcutOzet))
+                    {
+                        <div class="alert alert-info py-2">Mevcut randevu: <strong>@Model.MevcutOzet</strong>. Yeni bir saat seçmezseniz bu bilgiler korunur.</div>
+                    }
+                    <div id="saat-alani" aria-live="polite">
+                        <div class="text-secondary small">Hizmet, hayvan ve tarih seçilince boş saatler burada görünür.</div>
+                    </div>
+                    <input type="hidden" asp-for="VeterinerId" />
+                    <input type="hidden" asp-for="Saat" value="@(Model.Saat?.ToString("HH:mm"))" />
+                    <span asp-validation-for="VeterinerId" class="text-danger small"></span>
+                </div>
+            </section>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card position-sticky" style="top: 88px;">
+                <div class="card-header"><h2 class="vk-section-title">Özet</h2></div>
+                <div class="card-body">
+                    <dl class="mb-3 small">
+                        <dt class="text-secondary">Hizmet</dt><dd id="ozet-hizmet" class="fw-medium">-</dd>
+                        <dt class="text-secondary">Hekim ve saat</dt><dd id="ozet-saat" class="fw-medium">-</dd>
+                        <dt class="text-secondary">Ücret</dt><dd id="ozet-ucret" class="fw-medium vk-tabular">-</dd>
+                    </dl>
+                    <button type="submit" class="btn btn-primary w-100">@(yeni ? "Randevu talebi oluştur" : "Kaydet")</button>
+                    <a class="btn btn-link text-secondary text-decoration-none w-100 mt-1" asp-controller="@Model.Controller" asp-action="@Model.GeriAction" asp-route-id="@(yeni ? null : Model.Id)">Vazgeç</a>
+                    @if (yeni)
+                    {
+                        <p class="vk-helper-text mt-2 mb-0">Talebiniz hekim onayına gider. Onaylanınca randevunuz kesinleşir.</p>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</form>

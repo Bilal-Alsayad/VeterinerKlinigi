@@ -1,0 +1,14 @@
+@using VetKlinik.Web.Models.Entities
+@model RandevuDurumu
+@* Durum rozeti: renkler tasarım sisteminden (Bekliyor sarı, Onaylandı mavi, Reddedildi kırmızı, Tamamlandı yeşil, İptal gri). *@
+@{
+    var (sinif, metin) = Model switch
+    {
+        RandevuDurumu.Bekliyor => ("vk-badge-bekliyor", "Bekliyor"),
+        RandevuDurumu.Onaylandi => ("vk-badge-onaylandi", "Onaylandı"),
+        RandevuDurumu.Reddedildi => ("vk-badge-reddedildi", "Reddedildi"),
+        RandevuDurumu.Tamamlandi => ("vk-badge-tamamlandi", "Tamamlandı"),
+        _ => ("vk-badge-iptal", "İptal")
+    };
+}
+<span class="vk-badge @sinif">@metin</span>

@@ -1,0 +1,43 @@
+@using VetKlinik.Web.Models
+@using VetKlinik.Web.Models.Entities
+@model RandevuSatiri
+@* Hekim/admin için bir randevunun durum işlemleri. Hepsi POST + antiforgery; hangi buton görüneceği serviste hesaplanır. *@
+@{
+    var r = Model.Randevu;
+    var donus = Context.Request.Path + Context.Request.QueryString;
+}
+
+<div class="d-flex flex-wrap gap-1 justify-content-end">
+    @if (Model.Onaylanabilir)
+    {
+        <form method="post" asp-controller="Randevular" asp-action="Onayla" asp-route-id="@r.Id">
+            <input type="hidden" name="donus" value="@donus" />
+            <button type="submit" class="btn btn-sm btn-primary"><i class="bi bi-check-lg me-1"></i>Onayla</button>
+        </form>
+        <button type="button" class="btn btn-sm btn-outline-danger" data-bs-toggle="modal" data-bs-target="#reddetModal"
+                data-id="@r.Id" data-ozet="@r.EvcilHayvan.Ad · @r.Hizmet.Ad · @r.Baslangic.ToString("dd.MM.yyyy HH:mm")">
+            <i class="bi bi-x-lg me-1"></i>Reddet
+        </button>
+    }
+    @if (Model.Tamamlanabilir)
+    {
+        <button type="button" class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#tamamlaModal"
+                data-id="@r.Id" data-ozet="@r.EvcilHayvan.Ad · @r.Hizmet.Ad · @r.Baslangic.ToString("dd.MM.yyyy HH:mm")">
+            <i class="bi bi-clipboard2-check me-1"></i>Tamamla
+        </button>
+    }
+    @if (Model.NotDuzenlenebilir)
+    {
+        <button type="button" class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#notModal"
+                data-id="@r.Id" data-not="@r.MuayeneNotu" data-ozet="@r.EvcilHayvan.Ad · @r.Hizmet.Ad · @r.Baslangic.ToString("dd.MM.yyyy HH:mm")">
+            <i class="bi bi-pencil me-1"></i>@(string.IsNullOrWhiteSpace(r.MuayeneNotu) ? "Not ekle" : "Notu düzenle")
+        </button>
+    }
+    @if (Model.Iptalable && User.IsInRole(Roller.Admin))
+    {
+        <form method="post" asp-controller="Randevular" asp-action="Iptal" asp-route-id="@r.Id">
+            <input type="hidden" name="donus" value="@donus" />
+            <button type="submit" class="btn btn-sm btn-outline-secondary"><i class="bi bi-slash-circle me-1"></i>İptal et</button>
+        </form>
+    }
+</div>

@@ -44,6 +44,10 @@ public interface IRandevuService
     Task<IslemSonucu<Randevu>> GetirAsync(int randevuId, KullaniciBaglami ctx);
     Task<IslemSonucu<IReadOnlyList<Randevu>>> ListeleAsync(RandevuFiltresi filtre, KullaniciBaglami ctx);
 
+    // Arayüz butonları için: sunucunun kuralıyla aynı (İptal butonu sadece izin varsa görünür; sunucu yine de kontrol eder).
+    bool IptalEdilebilirMi(Randevu randevu, KullaniciBaglami ctx);
+    bool TamamlanabilirMi(Randevu randevu);
+
     // Bölüm 5.5: rezervasyon sayfası, API ve MCP aynı fonksiyonu kullanır.
     Task<IslemSonucu<UygunSaatSonucu>> UygunSaatleriGetirAsync(
         int hizmetId, DateOnly tarih, KullaniciBaglami? ctx = null, int? evcilHayvanId = null);

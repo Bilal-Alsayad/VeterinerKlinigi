@@ -15,15 +15,39 @@ public class VeterinerPanelController : PanelControllerBase
     private readonly IVeterinerService _hekimler;
     private readonly IVeterinerTakvimService _takvim;
     private readonly IKullaniciBaglamiSaglayici _baglam;
+    private readonly IRandevuService _randevular;
+    private readonly ISaat _saat;
 
-    public VeterinerPanelController(IVeterinerService hekimler, IVeterinerTakvimService takvim, IKullaniciBaglamiSaglayici baglam)
+    public VeterinerPanelController(IVeterinerService hekimler, IVeterinerTakvimService takvim, IKullaniciBaglamiSaglayici baglam,
+        IRandevuService randevular, ISaat saat)
     {
+        _randevular = randevular;
+        _saat = saat;
         _hekimler = hekimler;
         _takvim = takvim;
         _baglam = baglam;
     }
 
-    public IActionResult Index() => RedirectToAction(nameof(Profil));
+    // Hekimin ana sayfası "Bugün": bugünkü randevular ve karar bekleyen randevu sayısı.
+    public async Task<IActionResult> Index()
+    {
+        var ctx = await _baglam.GetirAsync();
+        if (ctx?.VeterinerId is null)
+        {
+            return NotFound();
+        }
+
+        var bugun = DateOnly.FromDateTime(_saat.Simdi);
+        var bugunku = await _randevular.ListeleAsync(new RandevuFiltresi(BaslangicTarihi: bugun, BitisTarihi: bugun), ctx);
+        var bekleyen = await _randevular.ListeleAsync(new RandevuFiltresi(Durum: RandevuDurumu.Bekliyor), ctx);
+
+        return View("Bugun", new BugunVM
+        {
+            Tarih = bugun,
+            Bugun = bugunku.Veri!.Select(r => RandevuSatiri.Olustur(r, ctx, _randevular)).ToList(),
+            BekleyenSayisi = bekleyen.Veri!.Count
+        });
+    }
 
     public async Task<IActionResult> Profil()
     {

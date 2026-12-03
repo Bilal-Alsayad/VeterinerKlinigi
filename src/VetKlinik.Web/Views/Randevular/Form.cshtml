@@ -1,0 +1,20 @@
+@model RandevuFormVM
+@{
+    ViewData["Title"] = Model.Baslik;
+    ViewData["Bolum"] = "Randevular";
+}
+
+<div class="mb-4">
+    <h1 class="vk-page-title">@Model.Baslik</h1>
+    <p class="text-secondary mb-0">
+        @(Model.Id == 0 ? "Üye adına randevu oluşturun. Tüm kontroller üye randevusuyla aynıdır; yeni randevu Bekliyor başlar."
+                        : "Değişiklikte tüm rezervasyon kontrolleri yeniden yapılır (bu randevu hariç).")
+    </p>
+</div>
+
+<partial name="_RandevuFormu" model="Model" />
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/randevu-formu.js" asp-append-version="true"></script>
+}

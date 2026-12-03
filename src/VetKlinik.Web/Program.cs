@@ -40,6 +40,30 @@ builder.Services.ConfigureApplicationCookie(o =>
 {
     o.LoginPath = "/Identity/Account/Login";
     o.AccessDeniedPath = "/Identity/Account/AccessDenied";
+
+    // /api çağrıları giriş sayfasına yönlendirilmez: giriş yoksa 401, rol yetmiyorsa 403 döner.
+    o.Events.OnRedirectToLogin = ctx =>
+    {
+        if (ctx.Request.Path.StartsWithSegments("/api"))
+        {
+            ctx.Response.StatusCode = StatusCodes.Status401Unauthorized;
+            return Task.CompletedTask;
+        }
+
+        ctx.Response.Redirect(ctx.RedirectUri);
+        return Task.CompletedTask;
+    };
+    o.Events.OnRedirectToAccessDenied = ctx =>
+    {
+        if (ctx.Request.Path.StartsWithSegments("/api"))
+        {
+            ctx.Response.StatusCode = StatusCodes.Status403Forbidden;
+            return Task.CompletedTask;
+        }
+
+        ctx.Response.Redirect(ctx.RedirectUri);
+        return Task.CompletedTask;
+    };
 });
 
 // İş kuralları servis katmanında; MVC, API ve MCP aynı servisleri kullanır.
@@ -85,6 +109,11 @@ builder.Services.AddControllersWithViews(options =>
 });
 builder.Services.AddRazorPages();
 
+// API hataları ProblemDetails biçiminde döner; durumlar (enum) metin olarak yazılır.
+builder.Services.AddProblemDetails();
+builder.Services.Configure<Microsoft.AspNetCore.Mvc.JsonOptions>(o =>
+    o.JsonSerializerOptions.Converters.Add(new System.Text.Json.Serialization.JsonStringEnumConverter()));
+
 var app = builder.Build();
 
 // Açılışta migration'lar uygulanır, sonra başlangıç verileri yüklenir.
@@ -127,6 +156,8 @@ app.MapAreaControllerRoute(
     areaName: "Admin",
     pattern: "Admin/{controller=Dashboard}/{action=Index}/{id?}")
     .WithStaticAssets();
+
+app.MapControllers(); // attribute route kullanan /api controller'ları
 
 app.MapControllerRoute(
     name: "default",

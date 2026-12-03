@@ -35,10 +35,16 @@
                         @if (User.IsInRole(Roller.Uye))
                         {
                             <li class="nav-item">
+                                <a class="nav-link" asp-area="" asp-controller="Panelim" asp-action="Index">Panelim</a>
+                            </li>
+                            <li class="nav-item">
                                 <a class="nav-link d-flex align-items-center gap-2" asp-area="" asp-controller="Hayvanlarim" asp-action="Index">
                                     Hayvanlarım
                                     @await Component.InvokeAsync("AsiUyari")
                                 </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link" asp-area="" asp-controller="Randevularim" asp-action="Index">Randevularım</a>
                             </li>
                         }
                         @if (User.IsInRole(Roller.Admin))
@@ -54,6 +60,12 @@
                             </li>
                         }
                     </ul>
+                    @if (User.IsInRole(Roller.Uye))
+                    {
+                        <a class="btn btn-primary btn-sm px-3 py-2 me-3" asp-area="" asp-controller="Randevularim" asp-action="Al">
+                            <i class="bi bi-calendar-plus me-1"></i>Randevu Al
+                        </a>
+                    }
                     <partial name="_LoginPartial" />
                 </div>
             </div>
@@ -62,6 +74,23 @@
 
     <main class="flex-grow-1 py-4">
         <div class="container vk-container">
+            @if (TempData["Basari"] is string basariMesaji)
+            {
+                <div class="alert alert-success alert-dismissible fade show d-flex align-items-center gap-2" role="alert">
+                    <i class="bi bi-check-circle"></i>
+                    <div>@basariMesaji</div>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Kapat"></button>
+                </div>
+            }
+            @if (TempData["Hata"] is string hataMesaji)
+            {
+                <div class="alert alert-danger alert-dismissible fade show d-flex align-items-center gap-2" role="alert">
+                    <i class="bi bi-exclamation-circle"></i>
+                    <div>@hataMesaji</div>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Kapat"></button>
+                </div>
+            }
+
             @RenderBody()
         </div>
     </main>

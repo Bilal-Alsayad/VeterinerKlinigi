@@ -1,0 +1,103 @@
+@using VetKlinik.Web.Models.Entities
+@model RandevuListeVM
+@{
+    ViewData["Title"] = "Randevular";
+    ViewData["Bolum"] = Model.AdminMi ? "Operasyon" : "Hekim Paneli";
+    var durumlar = new[]
+    {
+        (RandevuDurumu.Bekliyor, "Bekliyor"), (RandevuDurumu.Onaylandi, "Onaylandı"), (RandevuDurumu.Reddedildi, "Reddedildi"),
+        (RandevuDurumu.Tamamlandi, "Tamamlandı"), (RandevuDurumu.Iptal, "İptal")
+    };
+}
+
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+    <div>
+        <h1 class="vk-page-title">Randevular</h1>
+        <p class="text-secondary mb-0">@(Model.AdminMi ? "Tüm kliniklerin randevuları." : "Size ait randevular.")</p>
+    </div>
+    @if (Model.AdminMi)
+    {
+        <a class="btn btn-primary" asp-action="Olustur"><i class="bi bi-plus-lg me-1"></i>Yeni randevu</a>
+    }
+</div>
+
+<form method="get" class="card mb-3">
+    <div class="card-body">
+        <div class="row g-2 align-items-end">
+            @if (Model.AdminMi)
+            {
+                <div class="col-sm-6 col-lg-2">
+                    <label class="form-label" for="klinikId">Klinik</label>
+                    <select class="form-select" id="klinikId" name="klinikId">
+                        <option value="">Tümü</option>
+                        @foreach (var k in Model.Klinikler) { <option value="@k.Value" selected="@k.Selected">@k.Text</option> }
+                    </select>
+                </div>
+                <div class="col-sm-6 col-lg-3">
+                    <label class="form-label" for="veterinerId">Hekim</label>
+                    <select class="form-select" id="veterinerId" name="veterinerId">
+                        <option value="">Tümü</option>
+                        @foreach (var h in Model.Hekimler) { <option value="@h.Value" selected="@h.Selected">@h.Text</option> }
+                    </select>
+                </div>
+            }
+            <div class="col-sm-4 col-lg-2">
+                <label class="form-label" for="durum">Durum</label>
+                <select class="form-select" id="durum" name="durum">
+                    <option value="">Tümü</option>
+                    @foreach (var (deger, ad) in durumlar) { <option value="@deger" selected="@(Model.Durum == deger)">@ad</option> }
+                </select>
+            </div>
+            <div class="col-sm-4 col-lg-2">
+                <label class="form-label" for="baslangicTarihi">Başlangıç</label>
+                <input class="form-control" type="date" id="baslangicTarihi" name="baslangicTarihi" value="@Model.BaslangicTarihi?.ToString("yyyy-MM-dd")" />
+            </div>
+            <div class="col-sm-4 col-lg-2">
+                <label class="form-label" for="bitisTarihi">Bitiş</label>
+                <input class="form-control" type="date" id="bitisTarihi" name="bitisTarihi" value="@Model.BitisTarihi?.ToString("yyyy-MM-dd")" />
+            </div>
+            <div class="col-lg-1 d-grid">
+                <button type="submit" class="btn btn-primary">Filtrele</button>
+            </div>
+        </div>
+    </div>
+</form>
+
+<div class="card">
+    <div class="table-responsive">
+        <table class="table vk-table mb-0">
+            <thead>
+                <tr><th>Tarih / Saat</th>@if (Model.AdminMi) { <th>Klinik</th> }<th>Hekim</th><th>Hayvan</th><th>Hizmet</th><th>Durum</th><th class="text-end">İşlem</th></tr>
+            </thead>
+            <tbody>
+                @foreach (var s in Model.Satirlar)
+                {
+                    var r = s.Randevu;
+                    <tr>
+                        <td class="vk-tabular text-nowrap">
+                            <a class="fw-medium text-decoration-none" asp-action="Detay" asp-route-id="@r.Id">@r.Baslangic.ToString("dd.MM.yyyy HH:mm")</a>
+                        </td>
+                        @if (Model.AdminMi) { <td>@r.Hizmet.Klinik.Ad</td> }
+                        <td>@r.Veteriner.User.Ad @r.Veteriner.User.Soyad</td>
+                        <td>@r.EvcilHayvan.Ad<div class="vk-helper-text">@r.EvcilHayvan.Sahip.Ad @r.EvcilHayvan.Sahip.Soyad</div></td>
+                        <td>@r.Hizmet.Ad</td>
+                        <td>
+                            <partial name="_DurumRozeti" model="r.Durum" />
+                            @if (r.Durum == RandevuDurumu.Reddedildi && !string.IsNullOrWhiteSpace(r.RedNedeni))
+                            {
+                                <div class="vk-helper-text">@r.RedNedeni</div>
+                            }
+                        </td>
+                        <td><partial name="_RandevuIslemleri" model="s" /></td>
+                    </tr>
+                }
+                @if (Model.Satirlar.Count == 0)
+                {
+                    <tr><td colspan="7" class="text-secondary">Randevu bulunamadı.</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<partial name="_RandevuModallari" />

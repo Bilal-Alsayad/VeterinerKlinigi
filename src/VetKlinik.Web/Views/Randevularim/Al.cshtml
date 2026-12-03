@@ -1,0 +1,16 @@
+@model RandevuFormVM
+@{
+    ViewData["Title"] = "Randevu Al";
+}
+
+<div class="mb-4">
+    <h1 class="vk-page-title">Randevu Al</h1>
+    <p class="text-secondary mb-0">Klinik, hizmet, evcil hayvan ve uygun hekim saatini seçerek randevu talebi oluşturun.</p>
+</div>
+
+<partial name="_RandevuFormu" model="Model" />
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/randevu-formu.js" asp-append-version="true"></script>
+}
