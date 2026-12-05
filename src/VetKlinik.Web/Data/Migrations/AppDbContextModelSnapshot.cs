@@ -445,6 +445,52 @@ namespace VetKlinik.Web.Data.Migrations
                     b.ToTable("KlinikTatilleri", (string)null);
                 });
 
+            modelBuilder.Entity("VetKlinik.Web.Models.Entities.McpToken", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Ad")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<bool>("IptalEdildi")
+                        .HasColumnType("boolean");
+
+                    b.Property<DateTime>("OlusturmaTarihi")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Onek")
+                        .IsRequired()
+                        .HasMaxLength(8)
+                        .HasColumnType("character varying(8)");
+
+                    b.Property<DateTime?>("SonKullanimTarihi")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("TokenHash")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TokenHash")
+                        .IsUnique();
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("McpTokenleri", (string)null);
+                });
+
             modelBuilder.Entity("VetKlinik.Web.Models.Entities.Randevu", b =>
                 {
                     b.Property<int>("Id")
@@ -790,6 +836,17 @@ namespace VetKlinik.Web.Data.Migrations
                         .IsRequired();
 
                     b.Navigation("Klinik");
+                });
+
+            modelBuilder.Entity("VetKlinik.Web.Models.Entities.McpToken", b =>
+                {
+                    b.HasOne("VetKlinik.Web.Models.Entities.ApplicationUser", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("User");
                 });
 
             modelBuilder.Entity("VetKlinik.Web.Models.Entities.Randevu", b =>

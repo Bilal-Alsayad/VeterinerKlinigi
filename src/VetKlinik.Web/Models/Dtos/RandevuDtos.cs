@@ -41,4 +41,11 @@ public record RandevuDetayDto(
     int VeterinerId, string VeterinerAdSoyad, int KlinikId, string KlinikAdi,
     [property: JsonConverter(typeof(YerelZamanDonusturucu))] DateTime Baslangic,
     [property: JsonConverter(typeof(YerelZamanDonusturucu))] DateTime Bitis,
-    int SureDakika, decimal Ucret, RandevuDurumu Durum, string? RedNedeni, string? MuayeneNotu);
+    int SureDakika, decimal Ucret, RandevuDurumu Durum, string? RedNedeni, string? MuayeneNotu)
+{
+    // Randevu; hayvan, hizmet (+klinik) ve hekim (+kullanıcı) ilişkileriyle yüklenmiş olmalı. REST API ve MCP kullanır.
+    public static RandevuDetayDto Olustur(Randevu r) => new(
+        r.Id, r.EvcilHayvanId, r.EvcilHayvan.Ad, r.HizmetId, r.Hizmet.Ad,
+        r.VeterinerId, $"{r.Veteriner.User.Ad} {r.Veteriner.User.Soyad}", r.Hizmet.KlinikId, r.Hizmet.Klinik.Ad,
+        r.Baslangic, r.Bitis, r.SureDakika, r.Ucret, r.Durum, r.RedNedeni, r.MuayeneNotu);
+}

@@ -22,6 +22,7 @@ public class AppDbContext : IdentityDbContext<ApplicationUser>
     public DbSet<EvcilHayvan> EvcilHayvanlar => Set<EvcilHayvan>();
     public DbSet<AsiKaydi> AsiKayitlari => Set<AsiKaydi>();
     public DbSet<Randevu> Randevular => Set<Randevu>();
+    public DbSet<McpToken> McpTokenleri => Set<McpToken>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

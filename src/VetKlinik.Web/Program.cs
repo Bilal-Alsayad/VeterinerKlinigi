@@ -5,6 +5,7 @@ using Microsoft.EntityFrameworkCore;
 using Scalar.AspNetCore;
 using VetKlinik.Web.Data;
 using VetKlinik.Web.Infrastructure;
+using VetKlinik.Web.Mcp;
 using VetKlinik.Web.Models.Entities;
 using VetKlinik.Web.Services;
 
@@ -82,6 +83,7 @@ builder.Services.AddScoped<IVeterinerService, VeterinerService>();
 builder.Services.AddScoped<IVeterinerTakvimService, VeterinerTakvimService>();
 builder.Services.AddScoped<IYonetimOzetiService, YonetimOzetiService>();
 builder.Services.AddScoped<IEvcilHayvanService, EvcilHayvanService>();
+builder.Services.AddScoped<IMcpTokenService, McpTokenService>();
 
 // Fotoğraflar wwwroot/uploads/pets içine kaydedilir.
 builder.Services.AddSingleton<IFotografService>(sp =>
@@ -109,6 +111,23 @@ builder.Services.AddControllersWithViews(options =>
     options.Filters.Add(new Microsoft.AspNetCore.Mvc.AutoValidateAntiforgeryTokenAttribute());
 });
 builder.Services.AddRazorPages();
+
+// MCP sunucusu /mcp adresinde (Streamable HTTP). Her istek bağımsızdır (stateless): oturum tutulmaz,
+// her çağrıda Authorization başlığındaki token doğrulanır.
+builder.Services.AddMcpServer()
+    .WithHttpTransport(o => o.Stateless = true)
+    .WithToolsFromAssembly();
+
+// /mcp için Identity çerezi yerine kişisel erişim tokeni (Bearer) kullanılır; sadece "Uye" rolü girebilir.
+// AddScheme, Identity'nin varsayılan çerez şemasını değiştirmez.
+builder.Services.AddAuthentication()
+    .AddScheme<Microsoft.AspNetCore.Authentication.AuthenticationSchemeOptions, McpTokenAuthenticationHandler>(
+        McpTokenAuthenticationHandler.SemaAdi, null);
+builder.Services.AddAuthorizationBuilder()
+    .AddPolicy(McpTokenAuthenticationHandler.PolitikaAdi, politika => politika
+        .AddAuthenticationSchemes(McpTokenAuthenticationHandler.SemaAdi)
+        .RequireAuthenticatedUser()
+        .RequireRole(VetKlinik.Web.Models.Roller.Uye));
 
 // API hataları ProblemDetails biçiminde döner; durumlar (enum) metin olarak yazılır.
 builder.Services.AddProblemDetails();
@@ -162,6 +181,8 @@ app.MapAreaControllerRoute(
     .WithStaticAssets();
 
 app.MapControllers(); // attribute route kullanan /api controller'ları
+
+app.MapMcp("/mcp").RequireAuthorization(McpTokenAuthenticationHandler.PolitikaAdi);
 
 // API dokümantasyonu sunum için her ortamda açık.
 app.MapOpenApi();

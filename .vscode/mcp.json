@@ -1,0 +1,17 @@
+{
+  "inputs": [
+    {
+      "id": "vk-token",
+      "type": "promptString",
+      "description": "VetKlinik MCP token (vk_ ile baslar, /Profil/McpTokenlari sayfasindan alinir)",
+      "password": true
+    }
+  ],
+  "servers": {
+    "vetklinik": {
+      "type": "http",
+      "url": "http://localhost:5124/mcp",
+      "headers": { "Authorization": "Bearer ${input:vk-token}" }
+    }
+  }
+}

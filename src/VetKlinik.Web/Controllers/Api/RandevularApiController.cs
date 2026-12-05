@@ -37,7 +37,7 @@ public class RandevularApiController : ApiControllerBase
         }
 
         var sonuc = await _randevular.GetirAsync(id, ctx);
-        return sonuc.Basarili ? Ok(Donustur(sonuc.Veri!)) : Hata(sonuc.HataTuru, sonuc.Mesaj);
+        return sonuc.Basarili ? Ok(RandevuDetayDto.Olustur(sonuc.Veri!)) : Hata(sonuc.HataTuru, sonuc.Mesaj);
     }
 
     /// <summary>
@@ -75,12 +75,7 @@ public class RandevularApiController : ApiControllerBase
             return Hata(detay.HataTuru, detay.Mesaj);
         }
 
-        var dto = Donustur(detay.Veri!);
+        var dto = RandevuDetayDto.Olustur(detay.Veri!);
         return CreatedAtAction(nameof(GetById), new { id = dto.Id }, dto);
     }
-
-    private static RandevuDetayDto Donustur(Randevu r) => new(
-        r.Id, r.EvcilHayvanId, r.EvcilHayvan.Ad, r.HizmetId, r.Hizmet.Ad,
-        r.VeterinerId, $"{r.Veteriner.User.Ad} {r.Veteriner.User.Soyad}", r.Hizmet.KlinikId, r.Hizmet.Klinik.Ad,
-        r.Baslangic, r.Bitis, r.SureDakika, r.Ucret, r.Durum, r.RedNedeni, r.MuayeneNotu);
 }

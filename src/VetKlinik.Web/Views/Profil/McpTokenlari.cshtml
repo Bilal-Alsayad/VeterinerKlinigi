@@ -1,0 +1,96 @@
+@model McpTokenlariVM
+@{
+    ViewData["Title"] = "MCP Tokenları";
+}
+
+<div class="mb-4">
+    <h1 class="vk-page-title">MCP Tokenları</h1>
+    <p class="text-secondary mb-0">Yapay zeka asistanlarının (örneğin VS Code Copilot) sizin adınıza randevu ve aşı bilgilerine erişmesi için kişisel erişim tokenları.</p>
+</div>
+
+@if (Model.YeniToken is not null)
+{
+    <div class="alert alert-warning" role="alert">
+        <div class="fw-semibold mb-1"><i class="bi bi-exclamation-triangle me-1"></i>"@Model.YeniToken.Ad" tokeni oluşturuldu</div>
+        <p class="mb-2">Bu token bir daha gösterilmeyecek. Şimdi kopyalayıp güvenli bir yere kaydedin.</p>
+        <div class="input-group">
+            <input type="text" class="form-control font-monospace" id="yeniToken" value="@Model.YeniToken.Token" readonly />
+            <button type="button" class="btn btn-primary" id="tokenKopyala" data-hedef="yeniToken">
+                <i class="bi bi-clipboard me-1"></i><span>Kopyala</span>
+            </button>
+        </div>
+    </div>
+}
+
+<div class="card mb-4">
+    <div class="card-body">
+        <h2 class="h6 fw-semibold mb-3">Yeni token oluştur</h2>
+        <form method="post" asp-action="TokenOlustur" class="row g-2 align-items-start">
+            <div class="col-sm-8 col-md-6">
+                <label for="ad" class="visually-hidden">Token adı</label>
+                <input type="text" id="ad" name="ad" value="@Model.Ad" maxlength="50" class="form-control @(ViewData.ModelState.IsValid ? "" : "is-invalid")" placeholder="Token adı (örnek: VS Code)" />
+                @foreach (var hata in ViewData.ModelState.Values.SelectMany(v => v.Errors))
+                {
+                    <div class="invalid-feedback d-block">@hata.ErrorMessage</div>
+                }
+            </div>
+            <div class="col-auto">
+                <button type="submit" class="btn btn-primary"><i class="bi bi-key me-1"></i>Oluştur</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card">
+    <div class="table-responsive">
+        <table class="table align-middle mb-0">
+            <thead>
+                <tr>
+                    <th>Ad</th>
+                    <th>Önek</th>
+                    <th>Oluşturulma</th>
+                    <th>Son kullanım</th>
+                    <th>Durum</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model.Tokenlar.Count == 0)
+                {
+                    <tr><td colspan="6" class="text-secondary">Henüz token oluşturmadınız.</td></tr>
+                }
+                @foreach (var t in Model.Tokenlar)
+                {
+                    <tr>
+                        <td class="fw-medium">@t.Ad</td>
+                        <td class="font-monospace">@t.Onek…</td>
+                        <td class="vk-tabular">@t.OlusturmaTarihi.ToLocalTime().ToString("dd.MM.yyyy HH:mm")</td>
+                        <td class="vk-tabular">@(t.SonKullanimTarihi?.ToLocalTime().ToString("dd.MM.yyyy HH:mm") ?? "Hiç kullanılmadı")</td>
+                        <td>
+                            @if (t.IptalEdildi)
+                            {
+                                <span class="badge text-bg-secondary">İptal edildi</span>
+                            }
+                            else
+                            {
+                                <span class="badge text-bg-success">Aktif</span>
+                            }
+                        </td>
+                        <td class="text-end">
+                            @if (!t.IptalEdildi)
+                            {
+                                <form method="post" asp-action="TokenIptal" asp-route-id="@t.Id" class="d-inline">
+                                    <button type="submit" class="btn btn-outline-danger btn-sm">İptal et</button>
+                                </form>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/js/mcp-token.js" asp-append-version="true"></script>
+}
