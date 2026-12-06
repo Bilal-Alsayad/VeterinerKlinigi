@@ -253,6 +253,29 @@ public class TakvimBolumuVM<TListe, TForm>
     public TForm Form { get; set; } = default!;
 }
 
+// Müsaitlik bloğu veya izin düzenleme sayfası: admin ve hekim paneli aynı görünümü kullanır.
+public class TakvimDuzenleVM<TForm> where TForm : new()
+{
+    public int VeterinerId { get; set; }
+    public int KayitId { get; set; }
+    public string Area { get; set; } = "";
+    public string Controller { get; set; } = "";
+    public string GeriAction { get; set; } = "";
+    public string HekimAd { get; set; } = "";
+    public TForm Form { get; set; } = new();
+}
+
+// Hizmet raporu sayfası: filtreler GET ile gelir.
+public class HizmetRaporuVM
+{
+    public DateOnly? Baslangic { get; set; }
+    public DateOnly? Bitis { get; set; }
+    public int? KlinikId { get; set; }
+    public string? Hata { get; set; }
+    public IReadOnlyList<VetKlinik.Web.Services.HizmetRaporSatiri> Satirlar { get; set; } = [];
+    public List<SelectListItem> Klinikler { get; set; } = new();
+}
+
 public class SilOnayVM
 {
     public string Baslik { get; set; } = "";

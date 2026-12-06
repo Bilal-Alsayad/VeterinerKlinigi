@@ -24,11 +24,14 @@
                         <tr>
                             <td class="vk-tabular">@izin.Tarih.ToString("dd.MM.yyyy")</td>
                             <td>@(izin.Aciklama ?? "-")</td>
-                            <td class="text-end">
-                                <form method="post" asp-area="@Model.Area" asp-controller="@Model.Controller" asp-action="IzinSil" asp-route-id="@Model.VeterinerId">
-                                    <input type="hidden" name="izinId" value="@izin.Id" />
-                                    <button type="submit" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash me-1"></i>Sil</button>
-                                </form>
+                            <td>
+                                <div class="d-flex justify-content-end gap-2">
+                                    <a class="btn btn-sm btn-outline-primary" asp-area="@Model.Area" asp-controller="@Model.Controller" asp-action="IzinDuzenle" asp-route-id="@Model.VeterinerId" asp-route-izinId="@izin.Id"><i class="bi bi-pencil me-1"></i>Düzenle</a>
+                                    <form method="post" asp-area="@Model.Area" asp-controller="@Model.Controller" asp-action="IzinSil" asp-route-id="@Model.VeterinerId">
+                                        <input type="hidden" name="izinId" value="@izin.Id" />
+                                        <button type="submit" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash me-1"></i>Sil</button>
+                                    </form>
+                                </div>
                             </td>
                         </tr>
                     }
@@ -39,15 +42,16 @@
 
     <div class="card-footer">
         <form method="post" asp-area="@Model.Area" asp-controller="@Model.Controller" asp-action="IzinEkle" asp-route-id="@Model.VeterinerId" class="row g-2 align-items-end">
-            <div class="col-sm-4">
+            <div class="col-sm-5">
                 <label class="form-label" for="izin-tarih">Tarih</label>
-                <input class="form-control" id="izin-tarih" name="Tarih" type="date" required />
+                <input class="form-control" id="izin-tarih" name="Tarih" type="date" data-val="true" data-val-required="Tarih zorunludur." />
+                <span class="text-danger small" data-valmsg-for="Tarih" data-valmsg-replace="true"></span>
             </div>
-            <div class="col-sm-6">
+            <div class="col-sm">
                 <label class="form-label" for="izin-aciklama">Açıklama (isteğe bağlı)</label>
                 <input class="form-control" id="izin-aciklama" name="Aciklama" maxlength="200" />
             </div>
-            <div class="col-sm-2 d-grid">
+            <div class="col-sm-auto d-grid">
                 <button type="submit" class="btn btn-primary"><i class="bi bi-plus-lg me-1"></i>Ekle</button>
             </div>
         </form>

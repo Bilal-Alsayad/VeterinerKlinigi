@@ -84,7 +84,8 @@
                 <form method="post" asp-action="TatilEkle" asp-route-id="@Model.Id" class="row g-2 align-items-end">
                     <div class="col-sm-4">
                         <label class="form-label" for="tatil-tarih">Tarih</label>
-                        <input class="form-control" id="tatil-tarih" name="Tarih" type="date" required />
+                        <input class="form-control" id="tatil-tarih" name="Tarih" type="date" data-val="true" data-val-required="Tarih zorunludur." />
+                        <span class="text-danger small" data-valmsg-for="Tarih" data-valmsg-replace="true"></span>
                     </div>
                     <div class="col-sm-5">
                         <label class="form-label" for="tatil-aciklama">Açıklama</label>
@@ -98,3 +99,7 @@
         </div>
     </div>
 </div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

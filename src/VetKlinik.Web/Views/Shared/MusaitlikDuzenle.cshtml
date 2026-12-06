@@ -1,0 +1,53 @@
+@using VetKlinik.Web.Models.ViewModels
+@using VetKlinik.Web.Services
+@model TakvimDuzenleVM<MusaitlikFormVM>
+@{
+    ViewData["Title"] = "Müsaitlik düzenle";
+    ViewData["Bolum"] = string.IsNullOrEmpty(Model.HekimAd) ? "Hekim Paneli" : Model.HekimAd;
+    Layout = "_PanelLayout";
+}
+
+<div class="mb-4">
+    <h1 class="vk-page-title">Müsaitlik düzenle</h1>
+    <p class="text-secondary mb-0">Klinik çalışma saatleri içinde olmalı ve aynı gündeki diğer bloklarla çakışmamalı.</p>
+</div>
+
+<div class="card vk-form-card">
+    <form method="post" asp-area="@Model.Area" asp-controller="@Model.Controller" asp-action="MusaitlikDuzenle"
+          asp-route-id="@Model.VeterinerId" asp-route-musaitlikId="@Model.KayitId">
+        <div class="card-body">
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+            <div class="row g-3">
+                <div class="col-sm-4">
+                    <label class="form-label vk-req" for="Form_Gun">Gün</label>
+                    <select asp-for="Form.Gun" class="form-select">
+                        @foreach (var gun in ZamanKurallari.HaftaSirasi)
+                        {
+                            <option value="@gun" selected="@(Model.Form.Gun == gun)">@ZamanKurallari.GunAdi(gun)</option>
+                        }
+                    </select>
+                    <span asp-validation-for="Form.Gun" class="text-danger small"></span>
+                </div>
+                <div class="col-sm-4">
+                    <label class="form-label vk-req" for="Form_Baslangic">Başlangıç</label>
+                    <input asp-for="Form.Baslangic" type="time" asp-format="{0:HH:mm}" class="form-control" />
+                    <span asp-validation-for="Form.Baslangic" class="text-danger small"></span>
+                </div>
+                <div class="col-sm-4">
+                    <label class="form-label vk-req" for="Form_Bitis">Bitiş</label>
+                    <input asp-for="Form.Bitis" type="time" asp-format="{0:HH:mm}" class="form-control"
+                           data-val-dahasonra="Bitiş saati başlangıç saatinden sonra olmalı." data-val-dahasonra-diger="Baslangic" />
+                    <span asp-validation-for="Form.Bitis" class="text-danger small"></span>
+                </div>
+            </div>
+        </div>
+        <div class="card-footer d-flex gap-2">
+            <button type="submit" class="btn btn-primary">Kaydet</button>
+            <a class="btn btn-link text-secondary text-decoration-none" asp-area="@Model.Area" asp-controller="@Model.Controller" asp-action="@Model.GeriAction" asp-route-id="@(Model.Area == "Admin" ? Model.VeterinerId : (int?)null)">Vazgeç</a>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

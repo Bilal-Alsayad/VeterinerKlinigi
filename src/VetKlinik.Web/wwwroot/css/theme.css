@@ -250,6 +250,11 @@ body {
   background-color: #F0FDFA;
 }
 
+/* Sayfa içi bağlantı (#klinikler): başlık yapışkan navbar'ın altında kalmasın. */
+#klinikler {
+  scroll-margin-top: 64px;
+}
+
 /* Layout B: Veteriner & Admin Sidebar */
 .vk-admin-shell {
   min-height: 1024px;

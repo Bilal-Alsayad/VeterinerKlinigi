@@ -1,0 +1,87 @@
+@model HizmetRaporuVM
+@{
+    ViewData["Title"] = "Hizmet Raporu";
+    ViewData["Bolum"] = "Genel";
+}
+
+<div class="mb-4">
+    <h1 class="vk-page-title">Hizmet Raporu</h1>
+    <p class="text-secondary mb-0">Hizmet bazında randevu sayıları. Ciro sadece tamamlanan randevuların ücretinden hesaplanır.</p>
+</div>
+
+<form method="get" class="card mb-3">
+    <div class="card-body row g-2 align-items-end">
+        <div class="col-sm-6 col-lg-3">
+            <label class="form-label" for="baslangic">Başlangıç tarihi</label>
+            <input class="form-control" type="date" id="baslangic" name="baslangic" value="@Model.Baslangic?.ToString("yyyy-MM-dd")" />
+        </div>
+        <div class="col-sm-6 col-lg-3">
+            <label class="form-label" for="bitis">Bitiş tarihi</label>
+            <input class="form-control" type="date" id="bitis" name="bitis" value="@Model.Bitis?.ToString("yyyy-MM-dd")" />
+        </div>
+        <div class="col-sm-6 col-lg-3">
+            <label class="form-label" for="klinikId">Klinik</label>
+            <select class="form-select" id="klinikId" name="klinikId">
+                <option value="">Tüm klinikler</option>
+                @foreach (var k in Model.Klinikler)
+                {
+                    <option value="@k.Value" selected="@k.Selected">@k.Text</option>
+                }
+            </select>
+        </div>
+        <div class="col-sm-6 col-lg-3 d-flex gap-2">
+            <button type="submit" class="btn btn-primary">Filtrele</button>
+            <a class="btn btn-link text-secondary text-decoration-none" asp-action="Index">Temizle</a>
+        </div>
+    </div>
+</form>
+
+@if (Model.Hata is not null)
+{
+    <div class="alert alert-danger" role="alert">@Model.Hata</div>
+}
+
+<div class="card">
+    <div class="table-responsive">
+        <table class="table vk-table mb-0">
+            <thead>
+                <tr><th>Hizmet</th><th>Klinik</th><th>Toplam</th><th>Bekliyor</th><th>Onaylandı</th><th>Reddedildi</th><th>Tamamlandı</th><th>İptal</th><th class="text-end">Ciro</th></tr>
+            </thead>
+            <tbody>
+                @foreach (var s in Model.Satirlar)
+                {
+                    <tr>
+                        <td class="fw-medium">@s.HizmetAdi</td>
+                        <td>@s.KlinikAdi</td>
+                        <td class="vk-tabular">@s.Toplam</td>
+                        <td class="vk-tabular">@s.Bekliyor</td>
+                        <td class="vk-tabular">@s.Onaylandi</td>
+                        <td class="vk-tabular">@s.Reddedildi</td>
+                        <td class="vk-tabular">@s.Tamamlandi</td>
+                        <td class="vk-tabular">@s.Iptal</td>
+                        <td class="vk-tabular text-end">@s.Ciro.ToString("C2")</td>
+                    </tr>
+                }
+                @if (Model.Satirlar.Count == 0)
+                {
+                    <tr><td colspan="9" class="text-secondary">Seçilen aralıkta randevu yok.</td></tr>
+                }
+            </tbody>
+            @if (Model.Satirlar.Count > 0)
+            {
+                <tfoot>
+                    <tr class="fw-semibold">
+                        <td colspan="2">Toplam</td>
+                        <td class="vk-tabular">@Model.Satirlar.Sum(s => s.Toplam)</td>
+                        <td class="vk-tabular">@Model.Satirlar.Sum(s => s.Bekliyor)</td>
+                        <td class="vk-tabular">@Model.Satirlar.Sum(s => s.Onaylandi)</td>
+                        <td class="vk-tabular">@Model.Satirlar.Sum(s => s.Reddedildi)</td>
+                        <td class="vk-tabular">@Model.Satirlar.Sum(s => s.Tamamlandi)</td>
+                        <td class="vk-tabular">@Model.Satirlar.Sum(s => s.Iptal)</td>
+                        <td class="vk-tabular text-end">@Model.Satirlar.Sum(s => s.Ciro).ToString("C2")</td>
+                    </tr>
+                </tfoot>
+            }
+        </table>
+    </div>
+</div>

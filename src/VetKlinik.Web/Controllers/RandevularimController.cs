@@ -41,9 +41,10 @@ public class RandevularimController : PanelControllerBase
         return View();
     }
 
-    public async Task<IActionResult> Al()
+    // klinikId: klinik detay sayfasındaki "Bu klinikten randevu al" bağlantısı kliniği seçili getirir.
+    public async Task<IActionResult> Al([FromQuery] int? klinikId)
     {
-        var vm = new RandevuFormVM();
+        var vm = new RandevuFormVM { KlinikId = klinikId };
         await ListeleriYukleAsync(vm);
         return View(vm);
     }

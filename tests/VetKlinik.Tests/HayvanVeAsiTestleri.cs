@@ -1,4 +1,4 @@
-using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.EntityFrameworkCore;
 using VetKlinik.Web.Models.Entities;
 using VetKlinik.Web.Services;
 
@@ -42,6 +42,28 @@ public class HayvanVeAsiTestleri : IDisposable
 
     // Hekimin Kopek1 ile bir randevusu olsun ki "hastası" sayılsın.
     private void HekimHastasiYap() => _o.RandevuEkle(10, 0, RandevuDurumu.Bekliyor);
+
+    // Pasife alınan hayvanı üye düzenleyerek geri açamaz; tekrar aktifleştirme sadece yöneticide.
+    [Fact]
+    public async Task Hayvan_UyeDuzenlemesi_PasifHayvaniAktiflestirmez()
+    {
+        await _hayvanlar.PasifeAlAsync(_o.Kopek1.Id, _o.Uye1Ctx);
+
+        var sonuc = await _hayvanlar.GuncelleAsync(_o.Kopek1.Id, Girdi("Pamuk"), null, _o.Uye1Ctx);
+
+        Assert.True(sonuc.Basarili, sonuc.Mesaj);
+        Assert.False((await _o.Db.EvcilHayvanlar.AsNoTracking().SingleAsync(h => h.Id == _o.Kopek1.Id)).IsActive);
+    }
+
+    [Fact]
+    public async Task Hayvan_AdminPasifHayvaniAktiflestirebilir()
+    {
+        await _hayvanlar.PasifeAlAsync(_o.Kopek1.Id, _o.AdminCtx);
+
+        await _hayvanlar.GuncelleAsync(_o.Kopek1.Id, Girdi("Pamuk"), null, _o.AdminCtx);
+
+        Assert.True((await _o.Db.EvcilHayvanlar.AsNoTracking().SingleAsync(h => h.Id == _o.Kopek1.Id)).IsActive);
+    }
 
     // ---------- Fotoğraf ----------
 

@@ -39,7 +39,10 @@ public class HizmetService : IHizmetService
             .ToListAsync();
 
     public Task<Hizmet?> GetirAsync(int id) =>
-        _db.Hizmetler.AsNoTracking().Include(h => h.Klinik).FirstOrDefaultAsync(h => h.Id == id);
+        _db.Hizmetler.AsNoTracking()
+            .Include(h => h.Klinik)
+            .Include(h => h.Veterinerler).ThenInclude(v => v.User)
+            .FirstOrDefaultAsync(h => h.Id == id);
 
     public async Task<IslemSonucu<int>> OlusturAsync(HizmetGirdisi girdi)
     {

@@ -57,7 +57,12 @@ public class RegisterModel : PageModel
 
     public async Task<IActionResult> OnPostAsync(string? returnUrl = null)
     {
-        returnUrl ??= Url.Content("~/");
+        // Site dışı bir adres verilirse yok sayılır (açık yönlendirme olmaz, hata sayfası da çıkmaz).
+        if (!Url.IsLocalUrl(returnUrl))
+        {
+            returnUrl = Url.Content("~/");
+        }
+
         ReturnUrl = returnUrl;
 
         if (!ModelState.IsValid)

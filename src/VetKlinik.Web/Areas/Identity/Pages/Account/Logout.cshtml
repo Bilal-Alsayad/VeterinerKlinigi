@@ -1,0 +1,25 @@
+@page
+@model LogoutModel
+@{
+    ViewData["Title"] = "Çıkış";
+    Layout = "/Views/Shared/_AuthLayout.cshtml";
+}
+
+<div class="card">
+    <div class="card-body p-4 text-center">
+        @if (User.Identity?.IsAuthenticated == true)
+        {
+            <h1 class="vk-page-title">Çıkış yap</h1>
+            <p class="text-secondary">Oturumunuzu kapatmak istiyor musunuz?</p>
+            <form method="post">
+                <button type="submit" class="btn btn-primary w-100 py-2">Çıkış yap</button>
+            </form>
+        }
+        else
+        {
+            <h1 class="vk-page-title">Çıkış yapıldı</h1>
+            <p class="text-secondary">Oturumunuz kapalı.</p>
+            <a class="btn btn-primary w-100 py-2" asp-area="" asp-controller="Home" asp-action="Index">Ana sayfaya dön</a>
+        }
+    </div>
+</div>

@@ -1,16 +1,30 @@
 using System.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
 using VetKlinik.Web.Models;
+using VetKlinik.Web.Services;
 
 namespace VetKlinik.Web.Controllers;
 
+// Giriş gerektirmeyen sayfalar: ana sayfa (klinikler ve hizmetleri) ve klinik detayı.
 public class HomeController : Controller
 {
-    public IActionResult Index()
+    private readonly IHerkeseAcikService _vitrin;
+
+    public HomeController(IHerkeseAcikService vitrin)
     {
-        return View();
+        _vitrin = vitrin;
     }
 
+    public async Task<IActionResult> Index() => View(await _vitrin.AnaSayfaAsync());
+
+    public async Task<IActionResult> Klinik([FromRoute] int id)
+    {
+        var sonuc = await _vitrin.KlinikGetirAsync(id);
+        return sonuc.Basarili ? View(sonuc.Veri) : NotFound();
+    }
+
+    // Hata sayfası POST isteklerinden sonra da gösterilebilmeli, bu yüzden token istemez.
+    [IgnoreAntiforgeryToken]
     [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
     public IActionResult Error()
     {

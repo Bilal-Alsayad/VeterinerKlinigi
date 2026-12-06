@@ -8,9 +8,11 @@ public interface IVeterinerTakvimService
 {
     Task<IslemSonucu<List<VeterinerMusaitlik>>> MusaitlikListeleAsync(int veterinerId, KullaniciBaglami ctx);
     Task<IslemSonucu> MusaitlikEkleAsync(int veterinerId, DayOfWeek gun, TimeOnly baslangic, TimeOnly bitis, KullaniciBaglami ctx);
+    Task<IslemSonucu> MusaitlikGuncelleAsync(int veterinerId, int musaitlikId, DayOfWeek gun, TimeOnly baslangic, TimeOnly bitis, KullaniciBaglami ctx);
     Task<IslemSonucu> MusaitlikSilAsync(int veterinerId, int musaitlikId, KullaniciBaglami ctx);
     Task<IslemSonucu<List<VeterinerIzin>>> IzinListeleAsync(int veterinerId, KullaniciBaglami ctx);
     Task<IslemSonucu> IzinEkleAsync(int veterinerId, DateOnly tarih, string? aciklama, KullaniciBaglami ctx);
+    Task<IslemSonucu> IzinGuncelleAsync(int veterinerId, int izinId, DateOnly tarih, string? aciklama, KullaniciBaglami ctx);
     Task<IslemSonucu> IzinSilAsync(int veterinerId, int izinId, KullaniciBaglami ctx);
 }
 
@@ -53,6 +55,54 @@ public class VeterinerTakvimService : IVeterinerTakvimService
             return IslemSonucu.Hata(HataTuru.Bulunamadi, "Hekim bulunamadı.");
         }
 
+        var hata = await BlokHatasiAsync(veteriner, gun, baslangic, bitis, haricBlokId: null);
+        if (hata is not null)
+        {
+            return hata;
+        }
+
+        _db.VeterinerMusaitlikleri.Add(new VeterinerMusaitlik
+        {
+            VeterinerId = veterinerId,
+            Gun = gun,
+            Baslangic = baslangic,
+            Bitis = bitis
+        });
+        await _db.SaveChangesAsync();
+        return IslemSonucu.Basari("Müsaitlik eklendi.");
+    }
+
+    public async Task<IslemSonucu> MusaitlikGuncelleAsync(int veterinerId, int musaitlikId, DayOfWeek gun, TimeOnly baslangic, TimeOnly bitis, KullaniciBaglami ctx)
+    {
+        var veteriner = await GorunurHekimAsync(veterinerId, ctx);
+        if (veteriner is null)
+        {
+            return IslemSonucu.Hata(HataTuru.Bulunamadi, "Hekim bulunamadı.");
+        }
+
+        // Blok bu hekime ait değilse 404.
+        var blok = await _db.VeterinerMusaitlikleri.FirstOrDefaultAsync(m => m.Id == musaitlikId && m.VeterinerId == veterinerId);
+        if (blok is null)
+        {
+            return IslemSonucu.Hata(HataTuru.Bulunamadi, "Müsaitlik kaydı bulunamadı.");
+        }
+
+        var hata = await BlokHatasiAsync(veteriner, gun, baslangic, bitis, haricBlokId: musaitlikId);
+        if (hata is not null)
+        {
+            return hata;
+        }
+
+        blok.Gun = gun;
+        blok.Baslangic = baslangic;
+        blok.Bitis = bitis;
+        await _db.SaveChangesAsync();
+        return IslemSonucu.Basari("Müsaitlik güncellendi.");
+    }
+
+    // Ekleme ve güncelleme aynı kuralları kullanır. haricBlokId: güncellenen blok kendisiyle çakışmış sayılmaz.
+    private async Task<IslemSonucu?> BlokHatasiAsync(Veteriner veteriner, DayOfWeek gun, TimeOnly baslangic, TimeOnly bitis, int? haricBlokId)
+    {
         if (bitis <= baslangic)
         {
             return IslemSonucu.Hata(HataTuru.Gecersiz, "Bitiş saati başlangıç saatinden sonra olmalı.");
@@ -74,24 +124,13 @@ public class VeterinerTakvimService : IVeterinerTakvimService
 
         // Aynı hekimin aynı gündeki blokları çakışmamalı.
         var gununBloklari = await _db.VeterinerMusaitlikleri
-            .Where(m => m.VeterinerId == veterinerId && m.Gun == gun)
+            .Where(m => m.VeterinerId == veteriner.Id && m.Gun == gun && m.Id != haricBlokId)
             .ToListAsync();
         var cakisan = gununBloklari.FirstOrDefault(m => baslangic < m.Bitis && m.Baslangic < bitis);
-        if (cakisan is not null)
-        {
-            return IslemSonucu.Hata(HataTuru.Cakisma,
+        return cakisan is null
+            ? null
+            : IslemSonucu.Hata(HataTuru.Cakisma,
                 $"Bu aralık mevcut {cakisan.Baslangic:HH\\:mm}–{cakisan.Bitis:HH\\:mm} bloğu ile çakışıyor.");
-        }
-
-        _db.VeterinerMusaitlikleri.Add(new VeterinerMusaitlik
-        {
-            VeterinerId = veterinerId,
-            Gun = gun,
-            Baslangic = baslangic,
-            Bitis = bitis
-        });
-        await _db.SaveChangesAsync();
-        return IslemSonucu.Basari("Müsaitlik eklendi.");
     }
 
     public async Task<IslemSonucu> MusaitlikSilAsync(int veterinerId, int musaitlikId, KullaniciBaglami ctx)
@@ -147,6 +186,30 @@ public class VeterinerTakvimService : IVeterinerTakvimService
         });
         await _db.SaveChangesAsync();
         return IslemSonucu.Basari("İzin günü eklendi.");
+    }
+
+    public async Task<IslemSonucu> IzinGuncelleAsync(int veterinerId, int izinId, DateOnly tarih, string? aciklama, KullaniciBaglami ctx)
+    {
+        if (!await GorunurMuAsync(veterinerId, ctx))
+        {
+            return IslemSonucu.Hata(HataTuru.Bulunamadi, "Hekim bulunamadı.");
+        }
+
+        var izin = await _db.VeterinerIzinleri.FirstOrDefaultAsync(i => i.Id == izinId && i.VeterinerId == veterinerId);
+        if (izin is null)
+        {
+            return IslemSonucu.Hata(HataTuru.Bulunamadi, "İzin kaydı bulunamadı.");
+        }
+
+        if (await _db.VeterinerIzinleri.AnyAsync(i => i.VeterinerId == veterinerId && i.Tarih == tarih && i.Id != izinId))
+        {
+            return IslemSonucu.Hata(HataTuru.Cakisma, "Bu tarih için zaten izin tanımlı.");
+        }
+
+        izin.Tarih = tarih;
+        izin.Aciklama = string.IsNullOrWhiteSpace(aciklama) ? null : aciklama.Trim();
+        await _db.SaveChangesAsync();
+        return IslemSonucu.Basari("İzin günü güncellendi.");
     }
 
     public async Task<IslemSonucu> IzinSilAsync(int veterinerId, int izinId, KullaniciBaglami ctx)

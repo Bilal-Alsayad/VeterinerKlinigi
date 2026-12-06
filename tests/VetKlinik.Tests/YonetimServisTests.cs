@@ -65,6 +65,86 @@ public class YonetimServisTests : IDisposable
         Assert.Equal(HataTuru.Gecersiz, sonuc.HataTuru);
     }
 
+    private VeterinerMusaitlik SabahBlogu() => _o.Hekim.Musaitlikler.Single(m => m.Baslangic == new TimeOnly(9, 0));
+
+    [Fact]
+    public async Task Musaitlik_Guncelle_KendisiyleCakismaSayilmaz()
+    {
+        var blok = SabahBlogu();
+
+        var sonuc = await Takvim.MusaitlikGuncelleAsync(_o.Hekim.Id, blok.Id, DayOfWeek.Monday, new TimeOnly(9, 0), new TimeOnly(11, 30), _o.HekimCtx(_o.Hekim));
+
+        Assert.True(sonuc.Basarili, sonuc.Mesaj);
+        var kayit = await _o.Db.VeterinerMusaitlikleri.AsNoTracking().SingleAsync(m => m.Id == blok.Id);
+        Assert.Equal(new TimeOnly(11, 30), kayit.Bitis);
+    }
+
+    [Fact]
+    public async Task Musaitlik_Guncelle_EklemeKurallariAynenUygulanir()
+    {
+        var blok = SabahBlogu();
+
+        // Öğleden sonraki 13-17 bloğuyla çakışır.
+        var cakisan = await Takvim.MusaitlikGuncelleAsync(_o.Hekim.Id, blok.Id, DayOfWeek.Monday, new TimeOnly(11, 0), new TimeOnly(14, 0), _o.AdminCtx);
+        Assert.Equal(HataTuru.Cakisma, cakisan.HataTuru);
+
+        var disinda = await Takvim.MusaitlikGuncelleAsync(_o.Hekim.Id, blok.Id, DayOfWeek.Monday, new TimeOnly(8, 0), new TimeOnly(10, 0), _o.AdminCtx);
+        Assert.Equal(HataTuru.Gecersiz, disinda.HataTuru);
+
+        var ters = await Takvim.MusaitlikGuncelleAsync(_o.Hekim.Id, blok.Id, DayOfWeek.Monday, new TimeOnly(11, 0), new TimeOnly(10, 0), _o.AdminCtx);
+        Assert.Equal(HataTuru.Gecersiz, ters.HataTuru);
+
+        var kayit = await _o.Db.VeterinerMusaitlikleri.AsNoTracking().SingleAsync(m => m.Id == blok.Id);
+        Assert.Equal(new TimeOnly(12, 0), kayit.Bitis);
+    }
+
+    [Fact]
+    public async Task Musaitlik_Guncelle_BaskaHekiminBlogu_Bulunamadi()
+    {
+        var hekim2 = IkinciHekim();
+        var digerBlok = hekim2.Musaitlikler.First();
+
+        var kendiAdiyla = await Takvim.MusaitlikGuncelleAsync(_o.Hekim.Id, digerBlok.Id, DayOfWeek.Tuesday, new TimeOnly(9, 0), new TimeOnly(10, 0), _o.HekimCtx(_o.Hekim));
+        var onunAdiyla = await Takvim.MusaitlikGuncelleAsync(hekim2.Id, digerBlok.Id, DayOfWeek.Tuesday, new TimeOnly(9, 0), new TimeOnly(10, 0), _o.HekimCtx(_o.Hekim));
+
+        Assert.Equal(HataTuru.Bulunamadi, kendiAdiyla.HataTuru);
+        Assert.Equal(HataTuru.Bulunamadi, onunAdiyla.HataTuru);
+        Assert.Equal(DayOfWeek.Monday, (await _o.Db.VeterinerMusaitlikleri.AsNoTracking().SingleAsync(m => m.Id == digerBlok.Id)).Gun);
+    }
+
+    [Fact]
+    public async Task Izin_Guncelle_TarihDegisir_AyniTarihKorunabilir_BaskaIzinleCakisamaz()
+    {
+        await Takvim.IzinEkleAsync(_o.Hekim.Id, new DateOnly(2030, 2, 1), "a", _o.AdminCtx);
+        await Takvim.IzinEkleAsync(_o.Hekim.Id, new DateOnly(2030, 2, 2), "b", _o.AdminCtx);
+        var ilk = await _o.Db.VeterinerIzinleri.AsNoTracking().SingleAsync(i => i.Aciklama == "a");
+
+        var sadeceAciklama = await Takvim.IzinGuncelleAsync(_o.Hekim.Id, ilk.Id, ilk.Tarih, "yeni", _o.HekimCtx(_o.Hekim));
+        Assert.True(sadeceAciklama.Basarili, sadeceAciklama.Mesaj);
+
+        var cakisan = await Takvim.IzinGuncelleAsync(_o.Hekim.Id, ilk.Id, new DateOnly(2030, 2, 2), null, _o.AdminCtx);
+        Assert.Equal(HataTuru.Cakisma, cakisan.HataTuru);
+
+        var tasindi = await Takvim.IzinGuncelleAsync(_o.Hekim.Id, ilk.Id, new DateOnly(2030, 2, 3), null, _o.AdminCtx);
+        Assert.True(tasindi.Basarili, tasindi.Mesaj);
+        var kayit = await _o.Db.VeterinerIzinleri.AsNoTracking().SingleAsync(i => i.Id == ilk.Id);
+        Assert.Equal(new DateOnly(2030, 2, 3), kayit.Tarih);
+        Assert.Null(kayit.Aciklama);
+    }
+
+    [Fact]
+    public async Task Izin_Guncelle_BaskaHekiminIzni_Bulunamadi()
+    {
+        var hekim2 = IkinciHekim();
+        await Takvim.IzinEkleAsync(hekim2.Id, new DateOnly(2030, 3, 1), "x", _o.AdminCtx);
+        var izin = await _o.Db.VeterinerIzinleri.AsNoTracking().SingleAsync();
+
+        var sonuc = await Takvim.IzinGuncelleAsync(_o.Hekim.Id, izin.Id, new DateOnly(2030, 3, 2), null, _o.HekimCtx(_o.Hekim));
+
+        Assert.Equal(HataTuru.Bulunamadi, sonuc.HataTuru);
+        Assert.Equal(new DateOnly(2030, 3, 1), (await _o.Db.VeterinerIzinleri.AsNoTracking().SingleAsync()).Tarih);
+    }
+
     [Fact]
     public async Task Hekim_BaskaHekiminTakvimineDokunamaz_Bulunamadi()
     {

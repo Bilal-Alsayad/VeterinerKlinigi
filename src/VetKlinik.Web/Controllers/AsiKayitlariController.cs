@@ -23,6 +23,12 @@ public class AsiKayitlariController : PanelControllerBase
 
     public async Task<IActionResult> Index() => View(await _asi.ListeleAsync((await _baglam.GetirAsync())!));
 
+    public async Task<IActionResult> Detay([FromRoute] int id)
+    {
+        var sonuc = await _asi.GetirAsync(id, (await _baglam.GetirAsync())!);
+        return sonuc.Basarili ? View(sonuc.Veri) : FormHatasi(sonuc.HataTuru, sonuc.Mesaj) ?? NotFound();
+    }
+
     public async Task<IActionResult> Ekle([FromQuery] int hayvanId)
     {
         var hayvan = await _hayvanlar.DetayGetirAsync(hayvanId, (await _baglam.GetirAsync())!);

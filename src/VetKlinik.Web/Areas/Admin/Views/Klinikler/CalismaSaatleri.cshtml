@@ -19,8 +19,12 @@
                 <div class="row g-2 align-items-center mb-2">
                     <input type="hidden" asp-for="Gunler[i].Gun" />
                     <div class="col-4 col-sm-3 fw-medium">@ZamanKurallari.GunAdi(Model.Gunler[i].Gun)</div>
-                    <div class="col-4 col-sm-3"><input asp-for="Gunler[i].Acilis" type="time" class="form-control" /></div>
-                    <div class="col-4 col-sm-3"><input asp-for="Gunler[i].Kapanis" type="time" class="form-control" /></div>
+                    <div class="col-4 col-sm-3"><input asp-for="Gunler[i].Acilis" type="time" asp-format="{0:HH:mm}" class="form-control" /></div>
+                    <div class="col-4 col-sm-3">
+                        <input asp-for="Gunler[i].Kapanis" type="time" asp-format="{0:HH:mm}" class="form-control" data-val="true"
+                               data-val-dahasonra="Kapanış saati açılış saatinden sonra olmalı." data-val-dahasonra-diger="Acilis" data-val-dahasonra-kapali="Kapali" />
+                        <span asp-validation-for="Gunler[i].Kapanis" class="text-danger small"></span>
+                    </div>
                     <div class="col-12 col-sm-3">
                         <div class="form-check">
                             <input asp-for="Gunler[i].Kapali" class="form-check-input" />

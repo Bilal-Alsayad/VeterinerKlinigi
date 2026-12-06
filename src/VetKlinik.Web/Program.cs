@@ -84,6 +84,7 @@ builder.Services.AddScoped<IVeterinerTakvimService, VeterinerTakvimService>();
 builder.Services.AddScoped<IYonetimOzetiService, YonetimOzetiService>();
 builder.Services.AddScoped<IEvcilHayvanService, EvcilHayvanService>();
 builder.Services.AddScoped<IMcpTokenService, McpTokenService>();
+builder.Services.AddScoped<IHerkeseAcikService, HerkeseAcikService>();
 
 // Fotoğraflar wwwroot/uploads/pets içine kaydedilir.
 builder.Services.AddSingleton<IFotografService>(sp =>
@@ -99,7 +100,7 @@ builder.Services.AddControllersWithViews(options =>
 
     // Model binding'in hazır İngilizce mesajları Türkçeye çevrilir (istemci tarafı sayı doğrulaması da bunu kullanır).
     var mesajlar = options.ModelBindingMessageProvider;
-    mesajlar.SetValueMustBeANumberAccessor(alan => $"{alan} sayı olmalı.");
+    mesajlar.SetValueMustBeANumberAccessor(alan => $"{alan} sayı olmalı (en fazla 2 ondalık basamak, örn. 1250,50).");
     mesajlar.SetValueMustNotBeNullAccessor(alan => $"{alan} zorunludur.");
     mesajlar.SetValueIsInvalidAccessor(deger => $"'{deger}' geçerli bir değer değil.");
     mesajlar.SetAttemptedValueIsInvalidAccessor((deger, alan) => $"'{deger}', {alan} için geçerli değil.");
@@ -166,6 +167,9 @@ app.UseRequestLocalization(new RequestLocalizationOptions
 
 // MapStaticAssets sadece derleme zamanındaki dosyaları sunar; kullanıcının sonradan yüklediği fotoğraflar için gerekli.
 app.UseStaticFiles();
+
+// Kullanmadığımız hazır Identity sayfaları 404 döner.
+app.UseIdentitySayfaKisitlamasi();
 
 app.UseRouting();
 

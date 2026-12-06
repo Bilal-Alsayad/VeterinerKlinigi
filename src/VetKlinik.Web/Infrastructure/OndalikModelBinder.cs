@@ -24,16 +24,26 @@ public class OndalikModelBinder : IModelBinder
             return Task.CompletedTask;
         }
 
-        if (decimal.TryParse(metin.Replace(',', '.'), NumberStyles.Number, CultureInfo.InvariantCulture, out var sayi))
+        // En fazla 2 ondalık basamak (veritabanı da öyle). Böylece binlik ayracıyla yazılan "1.250" sessizce 1,25 olmaz.
+        if (decimal.TryParse(metin.Replace(',', '.'), NumberStyles.Number, CultureInfo.InvariantCulture, out var sayi)
+            && OndalikBasamak(metin) <= 2)
         {
             bindingContext.Result = ModelBindingResult.Success(sayi);
         }
         else
         {
-            bindingContext.ModelState.TryAddModelError(bindingContext.ModelName, "Geçerli bir sayı girin.");
+            bindingContext.ModelState.TryAddModelError(bindingContext.ModelName,
+                "Geçerli bir sayı girin: en fazla 2 ondalık basamak, binlik ayracı olmadan (örn. 1250,50).");
         }
 
         return Task.CompletedTask;
+    }
+
+    // Ayraçtan sonra yazılan basamak sayısı ("1,250" -> 3).
+    private static int OndalikBasamak(string metin)
+    {
+        var ayrac = metin.LastIndexOfAny([',', '.']);
+        return ayrac < 0 ? 0 : metin.Length - ayrac - 1;
     }
 }
 

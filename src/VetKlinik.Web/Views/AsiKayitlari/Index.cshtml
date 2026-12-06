@@ -21,7 +21,7 @@
                     <tr>
                         <td><a class="fw-medium text-decoration-none" asp-controller="Hayvanlar" asp-action="Detay" asp-route-id="@a.EvcilHayvanId">@a.HayvanAd</a></td>
                         <td>@a.SahipAdSoyad</td>
-                        <td>@a.AsiAdi</td>
+                        <td><a class="text-decoration-none" asp-action="Detay" asp-route-id="@a.Id">@a.AsiAdi</a></td>
                         <td class="vk-tabular">@a.YapildigiTarih.ToString("dd.MM.yyyy")</td>
                         <td class="vk-tabular">@(a.SonrakiDozTarihi?.ToString("dd.MM.yyyy") ?? "-")</td>
                         <td class="text-end text-nowrap">

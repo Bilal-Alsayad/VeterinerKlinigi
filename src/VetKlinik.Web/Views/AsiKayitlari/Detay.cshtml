@@ -1,0 +1,29 @@
+@using VetKlinik.Web.Services
+@model AsiDuzenleme
+@{
+    ViewData["Title"] = Model.Girdi.AsiAdi;
+    ViewData["Bolum"] = "Aşı Kayıtları";
+}
+
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+    <div>
+        <h1 class="vk-page-title">@Model.Girdi.AsiAdi</h1>
+        <p class="text-secondary mb-0"><a class="text-decoration-none" asp-controller="Hayvanlar" asp-action="Detay" asp-route-id="@Model.EvcilHayvanId">@Model.HayvanAd</a></p>
+    </div>
+    <div class="d-flex gap-2">
+        <a class="btn btn-outline-primary" asp-action="Duzenle" asp-route-id="@Model.Id">Düzenle</a>
+        <a class="btn btn-outline-danger" asp-action="Sil" asp-route-id="@Model.Id">Sil</a>
+        <a class="btn btn-link text-secondary text-decoration-none" asp-action="Index">Listeye dön</a>
+    </div>
+</div>
+
+<div class="card vk-form-card">
+    <div class="card-body">
+        <dl class="row mb-0">
+            <dt class="col-sm-4 text-secondary fw-normal">Yapıldığı tarih</dt>
+            <dd class="col-sm-8 vk-tabular">@Model.Girdi.YapildigiTarih.ToString("dd.MM.yyyy")</dd>
+            <dt class="col-sm-4 text-secondary fw-normal">Sonraki doz tarihi</dt>
+            <dd class="col-sm-8 vk-tabular">@(Model.Girdi.SonrakiDozTarihi?.ToString("dd.MM.yyyy") ?? "-")</dd>
+        </dl>
+    </div>
+</div>

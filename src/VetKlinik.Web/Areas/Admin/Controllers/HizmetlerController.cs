@@ -23,6 +23,12 @@ public class HizmetlerController : AdminControllerBase
         return View(await _hizmetler.ListeleAsync(klinikId));
     }
 
+    public async Task<IActionResult> Details([FromRoute] int id)
+    {
+        var hizmet = await _hizmetler.GetirAsync(id);
+        return hizmet is null ? NotFound() : View(hizmet);
+    }
+
     public async Task<IActionResult> Create(int? klinikId)
     {
         var vm = new HizmetFormVM { KlinikId = klinikId };

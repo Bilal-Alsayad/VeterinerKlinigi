@@ -1,0 +1,136 @@
+@using VetKlinik.Web.Services
+@model KlinikSayfasi
+@{
+    ViewData["Title"] = Model.Ad;
+    var randevuLinkiGoster = !User.IsInRole(Roller.Admin) && !User.IsInRole(Roller.Veteriner);
+}
+
+<nav aria-label="İçerik haritası" class="mb-3">
+    <ol class="breadcrumb small mb-0">
+        <li class="breadcrumb-item"><a asp-action="Index" class="text-decoration-none">Ana Sayfa</a></li>
+        <li class="breadcrumb-item"><a asp-action="Index" asp-fragment="klinikler" class="text-decoration-none">Klinikler</a></li>
+        <li class="breadcrumb-item active" aria-current="page">@Model.Ad</li>
+    </ol>
+</nav>
+
+<div class="card mb-4">
+    <div class="card-body p-4 d-flex flex-wrap align-items-center justify-content-between gap-3">
+        <div>
+            <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+                <h1 class="vk-page-title mb-0">@Model.Ad</h1>
+                <span class="vk-badge @(Model.SuAnAcik ? "vk-badge-tamamlandi" : "vk-badge-iptal")">@(Model.SuAnAcik ? "Şu an açık" : "Kapalı")</span>
+            </div>
+            <div class="d-flex flex-wrap gap-3 small text-secondary">
+                <span><i class="bi bi-geo-alt me-1 text-primary"></i>@Model.Adres</span>
+                <span class="vk-tabular"><i class="bi bi-telephone me-1 text-primary"></i>@Model.Telefon</span>
+            </div>
+        </div>
+        @if (randevuLinkiGoster)
+        {
+            <a class="btn btn-primary" asp-controller="Randevularim" asp-action="Al" asp-route-klinikId="@Model.Id">
+                <i class="bi bi-calendar-plus me-2"></i>Bu klinikten randevu al
+            </a>
+        }
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-8 d-flex flex-column gap-4">
+        <div class="card">
+            <div class="card-header d-flex align-items-center justify-content-between">
+                <h2 class="vk-section-title">Hizmetler</h2>
+                <span class="small text-secondary">@Model.Hizmetler.Count hizmet</span>
+            </div>
+            <div>
+                @foreach (var h in Model.Hizmetler)
+                {
+                    <div class="vk-list-row d-flex flex-wrap align-items-center justify-content-between gap-3">
+                        <div>
+                            <div class="fw-semibold">@h.Ad</div>
+                            @if (!string.IsNullOrEmpty(h.Aciklama))
+                            {
+                                <div class="small text-secondary">@h.Aciklama</div>
+                            }
+                        </div>
+                        <div class="d-flex align-items-center gap-3 ms-auto">
+                            <span class="vk-badge vk-badge-iptal vk-tabular">@h.SureDakika dk</span>
+                            <span class="fw-semibold vk-tabular">@h.Ucret.ToString("C2")</span>
+                        </div>
+                    </div>
+                }
+                @if (Model.Hizmetler.Count == 0)
+                {
+                    <div class="card-body text-secondary">Bu klinikte henüz hizmet yok.</div>
+                }
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header d-flex align-items-center justify-content-between">
+                <h2 class="vk-section-title">Hekimler</h2>
+                <span class="small text-secondary">@Model.Hekimler.Count hekim</span>
+            </div>
+            <div class="card-body">
+                <div class="row g-3">
+                    @foreach (var hekim in Model.Hekimler)
+                    {
+                        <div class="col-md-6">
+                            <div class="p-3 rounded-3 h-100" style="background-color: #F8FAFC;">
+                                <div class="fw-semibold">@hekim.Unvan @hekim.AdSoyad</div>
+                                <div class="small text-secondary mb-2">@hekim.HizmetSayisi hizmet veriyor</div>
+                                <div class="d-flex flex-wrap gap-1">
+                                    @foreach (var uzmanlik in hekim.Uzmanliklar)
+                                    {
+                                        <span class="vk-badge vk-badge-teal">@uzmanlik</span>
+                                    }
+                                    @if (hekim.Uzmanliklar.Count == 0)
+                                    {
+                                        <span class="vk-badge vk-badge-iptal">Genel hekim</span>
+                                    }
+                                </div>
+                            </div>
+                        </div>
+                    }
+                    @if (Model.Hekimler.Count == 0)
+                    {
+                        <div class="col-12 text-secondary">Bu klinikte henüz hekim yok.</div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4 d-flex flex-column gap-4">
+        <div class="card">
+            <div class="card-header"><h2 class="vk-section-title">Çalışma Saatleri</h2></div>
+            <div class="card-body p-0">
+                <ul class="list-group list-group-flush small">
+                    @foreach (var gun in Model.Saatler)
+                    {
+                        <li class="list-group-item d-flex justify-content-between py-2 px-3 @(gun.Bugun ? "fw-semibold text-primary" : "")">
+                            <span>@ZamanKurallari.GunAdi(gun.Gun)@(gun.Bugun ? " (Bugün)" : "")</span>
+                            <span class="vk-tabular">@gun.Metin</span>
+                        </li>
+                    }
+                </ul>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header"><h2 class="vk-section-title">Yaklaşan Tatiller</h2></div>
+            <div class="card-body d-flex flex-column gap-2 small">
+                @foreach (var tatil in Model.Tatiller)
+                {
+                    <div class="d-flex justify-content-between align-items-center gap-3">
+                        <span class="fw-medium vk-tabular">@tatil.Tarih.ToString("dd.MM.yyyy")</span>
+                        <span class="text-secondary text-end">@(tatil.Aciklama ?? "Tatil")</span>
+                    </div>
+                }
+                @if (Model.Tatiller.Count == 0)
+                {
+                    <span class="text-secondary">Yaklaşan tatil yok.</span>
+                }
+            </div>
+        </div>
+    </div>
+</div>

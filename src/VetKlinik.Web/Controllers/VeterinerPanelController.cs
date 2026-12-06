@@ -149,6 +149,104 @@ public class VeterinerPanelController : PanelControllerBase
         return SonucYonlendir(sonuc, nameof(Musaitlik));
     }
 
+    public async Task<IActionResult> MusaitlikDuzenle(int musaitlikId)
+    {
+        var ctx = await _baglam.GetirAsync();
+        if (ctx?.VeterinerId is null)
+        {
+            return NotFound();
+        }
+
+        var sonuc = await _takvim.MusaitlikListeleAsync(ctx.VeterinerId.Value, ctx);
+        var blok = sonuc.Veri?.FirstOrDefault(m => m.Id == musaitlikId);
+        if (blok is null)
+        {
+            return NotFound();
+        }
+
+        var form = new MusaitlikFormVM { Gun = blok.Gun, Baslangic = blok.Baslangic, Bitis = blok.Bitis };
+        return View("~/Views/Shared/MusaitlikDuzenle.cshtml", DuzenleModeli(ctx.VeterinerId.Value, musaitlikId, form, nameof(Musaitlik)));
+    }
+
+    [HttpPost]
+    public async Task<IActionResult> MusaitlikDuzenle(int musaitlikId, [Bind(Prefix = "Form")] MusaitlikFormVM form)
+    {
+        var ctx = await _baglam.GetirAsync();
+        if (ctx?.VeterinerId is null)
+        {
+            return NotFound();
+        }
+
+        if (ModelState.IsValid)
+        {
+            var sonuc = await _takvim.MusaitlikGuncelleAsync(ctx.VeterinerId.Value, musaitlikId,
+                form.Gun!.Value, form.Baslangic!.Value, form.Bitis!.Value, ctx);
+            if (sonuc.Basarili)
+            {
+                TempData["Basari"] = sonuc.Mesaj;
+                return RedirectToAction(nameof(Musaitlik));
+            }
+
+            var hata = FormHatasi(sonuc);
+            if (hata is not null)
+            {
+                return hata;
+            }
+        }
+
+        return View("~/Views/Shared/MusaitlikDuzenle.cshtml", DuzenleModeli(ctx.VeterinerId.Value, musaitlikId, form, nameof(Musaitlik)));
+    }
+
+    public async Task<IActionResult> IzinDuzenle(int izinId)
+    {
+        var ctx = await _baglam.GetirAsync();
+        if (ctx?.VeterinerId is null)
+        {
+            return NotFound();
+        }
+
+        var sonuc = await _takvim.IzinListeleAsync(ctx.VeterinerId.Value, ctx);
+        var izin = sonuc.Veri?.FirstOrDefault(i => i.Id == izinId);
+        if (izin is null)
+        {
+            return NotFound();
+        }
+
+        var form = new IzinFormVM { Tarih = izin.Tarih, Aciklama = izin.Aciklama };
+        return View("~/Views/Shared/IzinDuzenle.cshtml", DuzenleModeli(ctx.VeterinerId.Value, izinId, form, nameof(Izinler)));
+    }
+
+    [HttpPost]
+    public async Task<IActionResult> IzinDuzenle(int izinId, [Bind(Prefix = "Form")] IzinFormVM form)
+    {
+        var ctx = await _baglam.GetirAsync();
+        if (ctx?.VeterinerId is null)
+        {
+            return NotFound();
+        }
+
+        if (ModelState.IsValid)
+        {
+            var sonuc = await _takvim.IzinGuncelleAsync(ctx.VeterinerId.Value, izinId, form.Tarih!.Value, form.Aciklama, ctx);
+            if (sonuc.Basarili)
+            {
+                TempData["Basari"] = sonuc.Mesaj;
+                return RedirectToAction(nameof(Izinler));
+            }
+
+            var hata = FormHatasi(sonuc);
+            if (hata is not null)
+            {
+                return hata;
+            }
+        }
+
+        return View("~/Views/Shared/IzinDuzenle.cshtml", DuzenleModeli(ctx.VeterinerId.Value, izinId, form, nameof(Izinler)));
+    }
+
+    private static TakvimDuzenleVM<T> DuzenleModeli<T>(int veterinerId, int kayitId, T form, string geriAction) where T : new() =>
+        new() { VeterinerId = veterinerId, KayitId = kayitId, Area = "", Controller = "VeterinerPanel", GeriAction = geriAction, Form = form };
+
     [HttpPost]
     public async Task<IActionResult> MusaitlikSil(int musaitlikId)
     {

@@ -10,7 +10,8 @@
     }
 
     $.validator.methods.number = function (deger, element) {
-        return this.optional(element) || /^-?\d+(?:[.,]\d+)?$/.test(deger);
+        // En fazla 2 ondalık basamak; binlik ayracı yok (sunucudaki kuralla aynı).
+        return this.optional(element) || /^-?\d+(?:[.,]\d{1,2})?$/.test(String(deger).trim());
     };
 
     // Range sınırları da "0,01" gibi virgüllü gelebilir (tr-TR), bu yüzden onları da çeviriyoruz.
@@ -31,21 +32,30 @@
         return deger <= bugunMetni;
     });
 
-    // [DahaSonraOlmali]: bu tarih, diğer alandaki tarihten büyük olmalı. Diğer alan boşsa kural uygulanmaz.
-    $.validator.addMethod("dahasonra", function (deger, element, digerAlan) {
-        var diger = $(digerAlan).val();
-        if (this.optional(element) || !diger) {
+    // "Bu alan, diğer alandan sonra olmalı": aşı tarihleri ([DahaSonraOlmali]) ve saat aralıkları (açılış/kapanış,
+    // müsaitlik başlangıç/bitiş). Diğer alan boşsa veya gün "Kapalı" işaretliyse kural uygulanmaz.
+    function kiyaslanacak(metin) {
+        // Saatler "09:00" ya da "09:00:00.000" gelebilir; sadece SS:dd kısmı karşılaştırılır.
+        return /^\d\d:\d\d/.test(metin) ? metin.substring(0, 5) : metin;
+    }
+
+    $.validator.addMethod("dahasonra", function (deger, element, ayar) {
+        var diger = ayar.diger.val();
+        if (ayar.kapali.is(":checked") || this.optional(element) || !diger) {
             return true;
         }
-        return deger > diger;
+        return kiyaslanacak(deger) > kiyaslanacak(diger);
     });
 
     if ($.validator.unobtrusive) {
         $.validator.unobtrusive.adapters.addBool("gelecektarih");
-        $.validator.unobtrusive.adapters.add("dahasonra", ["diger"], function (options) {
+        $.validator.unobtrusive.adapters.add("dahasonra", ["diger", "kapali"], function (options) {
             var ad = options.element.name;
             var onek = ad.substring(0, ad.lastIndexOf(".") + 1);
-            options.rules["dahasonra"] = $(options.form).find(":input[name='" + onek + options.params.diger + "']");
+            function alan(isim) {
+                return isim ? $(options.form).find(":input[name='" + onek + isim + "']").not("[type='hidden']") : $();
+            }
+            options.rules["dahasonra"] = { diger: alan(options.params.diger), kapali: alan(options.params.kapali) };
             options.messages["dahasonra"] = options.message;
         });
     }

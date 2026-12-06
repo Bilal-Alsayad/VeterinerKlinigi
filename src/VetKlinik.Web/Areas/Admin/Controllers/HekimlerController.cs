@@ -182,6 +182,87 @@ public class HekimlerController : AdminControllerBase
         return SonucYonlendir(sonuc, nameof(Details), new { id });
     }
 
+    public async Task<IActionResult> MusaitlikDuzenle([FromRoute] int id, int musaitlikId)
+    {
+        var sonuc = await _takvim.MusaitlikListeleAsync(id, (await _baglam.GetirAsync())!);
+        var blok = sonuc.Veri?.FirstOrDefault(m => m.Id == musaitlikId);
+        if (blok is null)
+        {
+            return NotFound();
+        }
+
+        var form = new MusaitlikFormVM { Gun = blok.Gun, Baslangic = blok.Baslangic, Bitis = blok.Bitis };
+        return View("~/Views/Shared/MusaitlikDuzenle.cshtml", await DuzenleModeliAsync(id, musaitlikId, form));
+    }
+
+    [HttpPost]
+    public async Task<IActionResult> MusaitlikDuzenle([FromRoute] int id, int musaitlikId, [Bind(Prefix = "Form")] MusaitlikFormVM form)
+    {
+        if (ModelState.IsValid)
+        {
+            var sonuc = await _takvim.MusaitlikGuncelleAsync(id, musaitlikId, form.Gun!.Value, form.Baslangic!.Value, form.Bitis!.Value,
+                (await _baglam.GetirAsync())!);
+            if (sonuc.Basarili)
+            {
+                TempData["Basari"] = sonuc.Mesaj;
+                return RedirectToAction(nameof(Details), new { id });
+            }
+
+            var hata = FormHatasi(sonuc);
+            if (hata is not null)
+            {
+                return hata;
+            }
+        }
+
+        return View("~/Views/Shared/MusaitlikDuzenle.cshtml", await DuzenleModeliAsync(id, musaitlikId, form));
+    }
+
+    public async Task<IActionResult> IzinDuzenle([FromRoute] int id, int izinId)
+    {
+        var sonuc = await _takvim.IzinListeleAsync(id, (await _baglam.GetirAsync())!);
+        var izin = sonuc.Veri?.FirstOrDefault(i => i.Id == izinId);
+        if (izin is null)
+        {
+            return NotFound();
+        }
+
+        var form = new IzinFormVM { Tarih = izin.Tarih, Aciklama = izin.Aciklama };
+        return View("~/Views/Shared/IzinDuzenle.cshtml", await DuzenleModeliAsync(id, izinId, form));
+    }
+
+    [HttpPost]
+    public async Task<IActionResult> IzinDuzenle([FromRoute] int id, int izinId, [Bind(Prefix = "Form")] IzinFormVM form)
+    {
+        if (ModelState.IsValid)
+        {
+            var sonuc = await _takvim.IzinGuncelleAsync(id, izinId, form.Tarih!.Value, form.Aciklama, (await _baglam.GetirAsync())!);
+            if (sonuc.Basarili)
+            {
+                TempData["Basari"] = sonuc.Mesaj;
+                return RedirectToAction(nameof(Details), new { id });
+            }
+
+            var hata = FormHatasi(sonuc);
+            if (hata is not null)
+            {
+                return hata;
+            }
+        }
+
+        return View("~/Views/Shared/IzinDuzenle.cshtml", await DuzenleModeliAsync(id, izinId, form));
+    }
+
+    private async Task<TakvimDuzenleVM<T>> DuzenleModeliAsync<T>(int veterinerId, int kayitId, T form) where T : new()
+    {
+        var hekim = await _hekimler.GetirAsync(veterinerId);
+        return new TakvimDuzenleVM<T>
+        {
+            VeterinerId = veterinerId, KayitId = kayitId, Area = "Admin", Controller = "Hekimler", GeriAction = nameof(Details),
+            HekimAd = hekim is null ? "" : $"{hekim.User.Ad} {hekim.User.Soyad}", Form = form
+        };
+    }
+
     [HttpPost]
     public async Task<IActionResult> MusaitlikSil([FromRoute] int id, int musaitlikId) =>
         SonucYonlendir(await _takvim.MusaitlikSilAsync(id, musaitlikId, (await _baglam.GetirAsync())!), nameof(Details), new { id });

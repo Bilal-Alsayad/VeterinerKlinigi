@@ -189,7 +189,12 @@ public class EvcilHayvanService : IEvcilHayvanService
         var hayvan = sonuc.hayvan!;
         var eskiFoto = hayvan.FotoYolu;
         Doldur(hayvan, girdi);
-        hayvan.IsActive = girdi.IsActive;
+        // Aktiflik sadece yönetici formunda var; üye düzenleme yaparak pasif hayvanı geri açamaz.
+        if (ctx.IsAdmin)
+        {
+            hayvan.IsActive = girdi.IsActive;
+        }
+
         if (yeniFoto.Veri is not null)
         {
             hayvan.FotoYolu = yeniFoto.Veri;

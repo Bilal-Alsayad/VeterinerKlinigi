@@ -28,7 +28,8 @@
         <form method="post" asp-action="TokenOlustur" class="row g-2 align-items-start">
             <div class="col-sm-8 col-md-6">
                 <label for="ad" class="visually-hidden">Token adı</label>
-                <input type="text" id="ad" name="ad" value="@Model.Ad" maxlength="50" class="form-control @(ViewData.ModelState.IsValid ? "" : "is-invalid")" placeholder="Token adı (örnek: VS Code)" />
+                <input type="text" id="ad" name="ad" value="@Model.Ad" maxlength="50" data-val="true" data-val-required="Token adı zorunludur." class="form-control @(ViewData.ModelState.IsValid ? "" : "is-invalid")" placeholder="Token adı (örnek: VS Code)" />
+                <span class="text-danger small" data-valmsg-for="ad" data-valmsg-replace="true"></span>
                 @foreach (var hata in ViewData.ModelState.Values.SelectMany(v => v.Errors))
                 {
                     <div class="invalid-feedback d-block">@hata.ErrorMessage</div>
@@ -92,5 +93,6 @@
 </div>
 
 @section Scripts {
+    <partial name="_ValidationScriptsPartial" />
     <script src="~/js/mcp-token.js" asp-append-version="true"></script>
 }

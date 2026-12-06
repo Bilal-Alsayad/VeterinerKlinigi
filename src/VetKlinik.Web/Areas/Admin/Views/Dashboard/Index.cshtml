@@ -4,9 +4,12 @@
     ViewData["Bolum"] = "Genel";
 }
 
-<div class="mb-4">
-    <h1 class="vk-page-title">Yönetim Özeti</h1>
-    <p class="text-secondary mb-0 vk-tabular">@DateTime.Today.ToString("dd.MM.yyyy") · Tüm kliniklerin anlık operasyon durumu</p>
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+    <div>
+        <h1 class="vk-page-title">Yönetim Özeti</h1>
+        <p class="text-secondary mb-0 vk-tabular">@DateTime.Today.ToString("dd.MM.yyyy") · Tüm kliniklerin anlık operasyon durumu</p>
+    </div>
+    <a class="btn btn-outline-primary" asp-controller="Raporlar" asp-action="Index"><i class="bi bi-bar-chart me-1"></i>Hizmet raporu</a>
 </div>
 
 <div class="card mb-4 overflow-hidden">

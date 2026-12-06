@@ -25,11 +25,14 @@
                         <tr>
                             <td>@ZamanKurallari.GunAdi(blok.Gun)</td>
                             <td class="vk-tabular">@blok.Baslangic.ToString("HH:mm") – @blok.Bitis.ToString("HH:mm")</td>
-                            <td class="text-end">
-                                <form method="post" asp-area="@Model.Area" asp-controller="@Model.Controller" asp-action="MusaitlikSil" asp-route-id="@Model.VeterinerId">
-                                    <input type="hidden" name="musaitlikId" value="@blok.Id" />
-                                    <button type="submit" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash me-1"></i>Sil</button>
-                                </form>
+                            <td>
+                                <div class="d-flex justify-content-end gap-2">
+                                    <a class="btn btn-sm btn-outline-primary" asp-area="@Model.Area" asp-controller="@Model.Controller" asp-action="MusaitlikDuzenle" asp-route-id="@Model.VeterinerId" asp-route-musaitlikId="@blok.Id"><i class="bi bi-pencil me-1"></i>Düzenle</a>
+                                    <form method="post" asp-area="@Model.Area" asp-controller="@Model.Controller" asp-action="MusaitlikSil" asp-route-id="@Model.VeterinerId">
+                                        <input type="hidden" name="musaitlikId" value="@blok.Id" />
+                                        <button type="submit" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash me-1"></i>Sil</button>
+                                    </form>
+                                </div>
                             </td>
                         </tr>
                     }
@@ -42,21 +45,25 @@
         <form method="post" asp-area="@Model.Area" asp-controller="@Model.Controller" asp-action="MusaitlikEkle" asp-route-id="@Model.VeterinerId" class="row g-2 align-items-end">
             <div class="col-sm-4">
                 <label class="form-label" for="mus-gun">Gün</label>
-                <select class="form-select" id="mus-gun" name="Gun" required>
+                <select class="form-select" id="mus-gun" name="Gun" data-val="true" data-val-required="Gün seçimi zorunludur.">
                     <option value="">Seçin</option>
                     @foreach (var gun in ZamanKurallari.HaftaSirasi)
                     {
                         <option value="@gun">@ZamanKurallari.GunAdi(gun)</option>
                     }
                 </select>
+                <span class="text-danger small" data-valmsg-for="Gun" data-valmsg-replace="true"></span>
             </div>
             <div class="col-sm-3">
                 <label class="form-label" for="mus-bas">Başlangıç</label>
-                <input class="form-control" id="mus-bas" name="Baslangic" type="time" required />
+                <input class="form-control" id="mus-bas" name="Baslangic" type="time" data-val="true" data-val-required="Başlangıç saati zorunludur." />
+                <span class="text-danger small" data-valmsg-for="Baslangic" data-valmsg-replace="true"></span>
             </div>
             <div class="col-sm-3">
                 <label class="form-label" for="mus-bit">Bitiş</label>
-                <input class="form-control" id="mus-bit" name="Bitis" type="time" required />
+                <input class="form-control" id="mus-bit" name="Bitis" type="time" data-val="true" data-val-required="Bitiş saati zorunludur."
+                       data-val-dahasonra="Bitiş saati başlangıç saatinden sonra olmalı." data-val-dahasonra-diger="Baslangic" />
+                <span class="text-danger small" data-valmsg-for="Bitis" data-valmsg-replace="true"></span>
             </div>
             <div class="col-sm-2 d-grid">
                 <button type="submit" class="btn btn-primary"><i class="bi bi-plus-lg me-1"></i>Ekle</button>

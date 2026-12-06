@@ -1,3 +1,7 @@
+@{
+    // Ana sayfadaki bölümler ekranın tamamına yayılır; diğer sayfalar ortalanmış kutuda kalır.
+    var tamGenislik = ViewData["TamGenislik"] is true;
+}
 <!DOCTYPE html>
 <html lang="tr">
 <head>
@@ -31,6 +35,9 @@
                     <ul class="navbar-nav mx-auto mb-2 mb-lg-0 gap-1">
                         <li class="nav-item">
                             <a class="nav-link" asp-area="" asp-controller="Home" asp-action="Index">Ana Sayfa</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" asp-area="" asp-controller="Home" asp-action="Index" asp-fragment="klinikler">Klinikler</a>
                         </li>
                         @if (User.IsInRole(Roller.Uye))
                         {
@@ -72,8 +79,8 @@
         </nav>
     </header>
 
-    <main class="flex-grow-1 py-4">
-        <div class="container vk-container">
+    <main class="flex-grow-1 @(tamGenislik ? "" : "py-4")">
+        <div class="@(tamGenislik ? "" : "container vk-container")">
             @if (TempData["Basari"] is string basariMesaji)
             {
                 <div class="alert alert-success alert-dismissible fade show d-flex align-items-center gap-2" role="alert">

@@ -48,8 +48,25 @@
         $("#ozet-saat").text(vetAd && $saat.val() ? vetAd + " · " + $saat.val() : "-");
     }
 
+    // Gizli alandaki hata mesajı, seçim yapılınca kaybolsun.
+    function yenidenDogrula($alan) {
+        var dogrulayici = $form.data("validator");
+        if (dogrulayici && dogrulayici.submitted[$alan.attr("name")] !== undefined) {
+            $alan.valid();
+        }
+    }
+
+    // jQuery Validate gizli alanları varsayılan olarak atlar; hizmet/hekim/saat gizli alanlarda olduğu için açıyoruz.
+    $(function () {
+        var dogrulayici = $form.data("validator");
+        if (dogrulayici) {
+            dogrulayici.settings.ignore = "";
+        }
+    });
+
     function hizmetSec(id) {
         $hizmetId.val(id);
+        yenidenDogrula($hizmetId);
         $hizmetListesi.find(".vk-select-card").each(function () {
             $(this).toggleClass("selected", String($(this).data("id")) === String(id));
         });
@@ -163,6 +180,7 @@
         $(this).addClass("selected");
         $vetId.val($(this).data("vet"));
         $saat.val($(this).data("saat"));
+        yenidenDogrula($vetId);
         ozetiGuncelle($(this).data("ad"));
     });
 

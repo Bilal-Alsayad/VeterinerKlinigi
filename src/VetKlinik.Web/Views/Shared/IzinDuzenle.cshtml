@@ -1,0 +1,41 @@
+@using VetKlinik.Web.Models.ViewModels
+@model TakvimDuzenleVM<IzinFormVM>
+@{
+    ViewData["Title"] = "İzin düzenle";
+    ViewData["Bolum"] = string.IsNullOrEmpty(Model.HekimAd) ? "Hekim Paneli" : Model.HekimAd;
+    Layout = "_PanelLayout";
+}
+
+<div class="mb-4">
+    <h1 class="vk-page-title">İzin düzenle</h1>
+    <p class="text-secondary mb-0">Bu tarihte hekimden randevu alınamaz.</p>
+</div>
+
+<div class="card vk-form-card">
+    <form method="post" asp-area="@Model.Area" asp-controller="@Model.Controller" asp-action="IzinDuzenle"
+          asp-route-id="@Model.VeterinerId" asp-route-izinId="@Model.KayitId">
+        <div class="card-body">
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+            <div class="row g-3">
+                <div class="col-sm-4">
+                    <label class="form-label vk-req" for="Form_Tarih">Tarih</label>
+                    <input asp-for="Form.Tarih" type="date" class="form-control" />
+                    <span asp-validation-for="Form.Tarih" class="text-danger small"></span>
+                </div>
+                <div class="col-sm-8">
+                    <label class="form-label" for="Form_Aciklama">Açıklama (isteğe bağlı)</label>
+                    <input asp-for="Form.Aciklama" class="form-control" />
+                    <span asp-validation-for="Form.Aciklama" class="text-danger small"></span>
+                </div>
+            </div>
+        </div>
+        <div class="card-footer d-flex gap-2">
+            <button type="submit" class="btn btn-primary">Kaydet</button>
+            <a class="btn btn-link text-secondary text-decoration-none" asp-area="@Model.Area" asp-controller="@Model.Controller" asp-action="@Model.GeriAction" asp-route-id="@(Model.Area == "Admin" ? Model.VeterinerId : (int?)null)">Vazgeç</a>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

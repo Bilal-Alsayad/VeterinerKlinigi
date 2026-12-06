@@ -38,7 +38,7 @@
                 @foreach (var h in Model)
                 {
                     <tr>
-                        <td class="fw-medium">@h.Ad</td>
+                        <td><a class="fw-medium text-decoration-none" asp-action="Details" asp-route-id="@h.Id">@h.Ad</a></td>
                         <td>@h.KlinikAd</td>
                         <td class="vk-tabular">@h.SureDakika dk</td>
                         <td class="vk-tabular">@h.Ucret.ToString("C2")</td>
