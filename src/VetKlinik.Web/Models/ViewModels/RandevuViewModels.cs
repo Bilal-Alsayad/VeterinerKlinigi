@@ -35,11 +35,12 @@ public class RandevuFormVM
     public TimeOnly? Saat { get; set; }
 
     // Sayfa gösterimi (formdan gelmez)
-    public string Baslik { get; set; } = "Randevu Al";
+    public string Baslik { get; set; } = "Randevu al";
     public string Controller { get; set; } = "Randevularim";
     public string Action { get; set; } = "Al";
     public string GeriAction { get; set; } = "Index";
     public string? MevcutOzet { get; set; }
+    public string? SeciliVeterinerAd { get; set; }
     public List<SelectListItem> Klinikler { get; set; } = new();
     public List<SelectListItem> Hayvanlar { get; set; } = new();
 

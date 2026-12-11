@@ -12,7 +12,7 @@
 
     @if (Model.Liste.Count == 0)
     {
-        <div class="card-body text-secondary">Henüz müsaitlik tanımlanmamış. Hekim bu haliyle randevu alamaz.</div>
+        <div class="vk-empty">Henüz müsaitlik tanımlanmamış. Hekim bu haliyle randevu alamaz.</div>
     }
     else
     {
@@ -27,10 +27,10 @@
                             <td class="vk-tabular">@blok.Baslangic.ToString("HH:mm") – @blok.Bitis.ToString("HH:mm")</td>
                             <td>
                                 <div class="d-flex justify-content-end gap-2">
-                                    <a class="btn btn-sm btn-outline-primary" asp-area="@Model.Area" asp-controller="@Model.Controller" asp-action="MusaitlikDuzenle" asp-route-id="@Model.VeterinerId" asp-route-musaitlikId="@blok.Id"><i class="bi bi-pencil me-1"></i>Düzenle</a>
+                                    <a class="btn btn-sm btn-outline-primary" asp-area="@Model.Area" asp-controller="@Model.Controller" asp-action="MusaitlikDuzenle" asp-route-id="@Model.VeterinerId" asp-route-musaitlikId="@blok.Id"><i class="bi bi-pencil me-1" aria-hidden="true"></i>Düzenle</a>
                                     <form method="post" asp-area="@Model.Area" asp-controller="@Model.Controller" asp-action="MusaitlikSil" asp-route-id="@Model.VeterinerId">
                                         <input type="hidden" name="musaitlikId" value="@blok.Id" />
-                                        <button type="submit" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash me-1"></i>Sil</button>
+                                        <button type="submit" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash me-1" aria-hidden="true"></i>Sil</button>
                                     </form>
                                 </div>
                             </td>
@@ -66,7 +66,7 @@
                 <span class="text-danger small" data-valmsg-for="Bitis" data-valmsg-replace="true"></span>
             </div>
             <div class="col-sm-2 d-grid">
-                <button type="submit" class="btn btn-primary"><i class="bi bi-plus-lg me-1"></i>Ekle</button>
+                <button type="submit" class="btn btn-primary"><i class="bi bi-plus-lg me-1" aria-hidden="true"></i>Ekle</button>
             </div>
         </form>
     </div>

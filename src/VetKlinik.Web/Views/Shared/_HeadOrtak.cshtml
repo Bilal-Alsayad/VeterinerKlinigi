@@ -1,0 +1,27 @@
+@* Üç yerleşimin (genel, panel, giriş) ortak <head> içeriği. Tema, sayfa boyanmadan önce seçilir (yanıp sönme olmasın). *@
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="color-scheme" content="light dark" />
+<meta name="theme-color" content="#FBFCF8" media="(prefers-color-scheme: light)" />
+<meta name="theme-color" content="#0E1913" media="(prefers-color-scheme: dark)" />
+<title>@ViewData["Title"] - VetKlinik</title>
+<script>
+    (function () {
+        try {
+            // ?tema=light|dark bağlantısı (sunum ve ekran görüntüsü için) tercihi kaydeder.
+            var q = new URLSearchParams(location.search).get("tema");
+            if (q === "light" || q === "dark") { localStorage.setItem("vk-tema", q); }
+            var t = localStorage.getItem("vk-tema");
+            if (t !== "light" && t !== "dark") {
+                t = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+            }
+            document.documentElement.setAttribute("data-bs-theme", t);
+        } catch (e) { }
+    })();
+</script>
+<link rel="preload" href="~/fonts/figtree-latin.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="preload" href="~/fonts/bricolage-grotesque-latin.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+<link rel="stylesheet" href="~/lib/bootstrap-icons/font/bootstrap-icons.min.css" />
+<link rel="stylesheet" href="~/css/theme.css" asp-append-version="true" />
+<link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />

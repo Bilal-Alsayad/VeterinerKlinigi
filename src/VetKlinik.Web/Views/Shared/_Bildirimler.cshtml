@@ -1,0 +1,17 @@
+@* İşlem sonrası tek seferlik bildirimler (TempData). *@
+@if (TempData["Basari"] is string basariMesaji)
+{
+    <div class="alert alert-success alert-dismissible fade show d-flex align-items-center gap-2 vk-flash" role="status">
+        <i class="bi bi-check-circle-fill" aria-hidden="true"></i>
+        <div>@basariMesaji</div>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Kapat"></button>
+    </div>
+}
+@if (TempData["Hata"] is string hataMesaji)
+{
+    <div class="alert alert-danger alert-dismissible fade show d-flex align-items-center gap-2 vk-flash" role="alert">
+        <i class="bi bi-exclamation-circle-fill" aria-hidden="true"></i>
+        <div>@hataMesaji</div>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Kapat"></button>
+    </div>
+}

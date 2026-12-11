@@ -4,7 +4,7 @@
     ViewData["Bolum"] = "Hizmetler";
 }
 
-<div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+<div class="vk-page-head">
     <div>
         <h1 class="vk-page-title">
             @Model.Ad
@@ -32,7 +32,7 @@
     <div class="card-header"><h2 class="vk-section-title">Bu hizmeti veren hekimler</h2></div>
     @if (Model.Veterinerler.Count == 0)
     {
-        <div class="card-body text-secondary">Bu hizmeti veren hekim yok.</div>
+        <div class="vk-empty">Bu hizmeti veren hekim yok.</div>
     }
     @foreach (var v in Model.Veterinerler.OrderBy(v => v.User.Ad))
     {

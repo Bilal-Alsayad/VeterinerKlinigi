@@ -4,19 +4,19 @@
     var gecmis = (List<RandevuSatiri>)ViewBag.Gecmis;
 }
 
-<div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+<div class="vk-page-head">
     <div>
         <h1 class="vk-page-title">Randevularım</h1>
         <p class="text-secondary mb-0">Randevu taleplerinizin durumu. 24 saatten az kalan randevular iptal edilemez.</p>
     </div>
-    <a class="btn btn-primary" asp-action="Al"><i class="bi bi-calendar-plus me-2"></i>Randevu Al</a>
+    <a class="btn btn-primary" asp-action="Al"><i class="bi bi-calendar-plus me-2" aria-hidden="true"></i>Randevu al</a>
 </div>
 
 <div class="card mb-4">
     <div class="card-header"><h2 class="vk-section-title">Yaklaşan</h2></div>
     @if (yaklasan.Count == 0)
     {
-        <div class="card-body text-secondary">Yaklaşan randevunuz yok.</div>
+        <div class="vk-empty">Yaklaşan randevunuz yok.</div>
     }
     @foreach (var s in yaklasan)
     {
@@ -28,7 +28,7 @@
     <div class="card-header"><h2 class="vk-section-title">Geçmiş</h2></div>
     @if (gecmis.Count == 0)
     {
-        <div class="card-body text-secondary">Geçmiş randevu yok.</div>
+        <div class="vk-empty">Geçmiş randevu yok.</div>
     }
     @foreach (var s in gecmis)
     {

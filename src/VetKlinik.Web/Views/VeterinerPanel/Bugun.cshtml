@@ -2,46 +2,46 @@
 @model BugunVM
 @{
     ViewData["Title"] = "Bugün";
-    ViewData["Bolum"] = "Hekim Paneli";
+    ViewData["Bolum"] = "Hekim paneli";
 }
 
-<div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+<div class="vk-page-head">
     <div>
         <h1 class="vk-page-title">Bugün</h1>
-        <p class="text-secondary mb-0 vk-tabular">@Model.Tarih.ToString("dd.MM.yyyy") · Bugünkü randevularınız</p>
+        <p class="vk-tabular">@Model.Tarih.ToString("d MMMM yyyy, dddd") · Bugünkü randevularınız</p>
     </div>
     <a class="btn btn-outline-primary" asp-controller="Randevular" asp-action="Index">Tüm randevular</a>
 </div>
 
-<div class="card mb-4 overflow-hidden">
-    <div class="row g-0">
-        <div class="col-6 p-3 border-end">
-            <div class="text-uppercase fw-semibold text-secondary" style="font-size: 0.6875rem; letter-spacing: 0.05em;">Bugünkü randevu</div>
-            <div class="fs-4 fw-bold vk-tabular mt-1">@Model.Bugun.Count</div>
-        </div>
-        <div class="col-6 p-3" style="@(Model.BekleyenSayisi > 0 ? "background-color: #FFFBEB;" : "")">
-            <div class="text-uppercase fw-semibold" style="font-size: 0.6875rem; letter-spacing: 0.05em; @(Model.BekleyenSayisi > 0 ? "color: #92400E;" : "color: #64748B;")">Onay bekleyen</div>
-            <div class="fs-4 fw-bold vk-tabular mt-1" style="@(Model.BekleyenSayisi > 0 ? "color: #92400E;" : "")">@Model.BekleyenSayisi</div>
-            @if (Model.BekleyenSayisi > 0)
-            {
-                <a class="small text-decoration-none" asp-controller="Randevular" asp-action="Index" asp-route-durum="@RandevuDurumu.Bekliyor">Bekleyenleri gör</a>
-            }
-        </div>
+<div class="vk-stats mb-4">
+    <div class="vk-stat">
+        <div class="vk-stat-label"><i class="bi bi-calendar-day" aria-hidden="true"></i>Bugünkü randevu</div>
+        <div class="vk-stat-value">@Model.BugunSayisi</div>
+        <div class="vk-stat-note">İptal ve ret hariç</div>
     </div>
+    <a class="vk-stat @(Model.BekleyenSayisi > 0 ? "is-warn" : "")" asp-controller="Randevular" asp-action="Index" asp-route-durum="@RandevuDurumu.Bekliyor">
+        <div class="vk-stat-label"><i class="bi bi-hourglass-split" aria-hidden="true"></i>Onay bekleyen</div>
+        <div class="vk-stat-value">@Model.BekleyenSayisi</div>
+        <div class="vk-stat-note">@if (Model.BekleyenSayisi > 0) { <text>Bekleyenleri gör <i class="bi bi-arrow-right" aria-hidden="true"></i></text> } else { <text>Bekleyen talep yok</text> }</div>
+    </a>
 </div>
 
 <div class="card">
     <div class="card-header"><h2 class="vk-section-title">Bugünkü randevular</h2></div>
     @if (Model.Bugun.Count == 0)
     {
-        <div class="card-body text-secondary">Bugün için randevunuz yok.</div>
+        <div class="vk-empty">
+            <span class="vk-empty-circle mb-3"><i class="bi bi-cup-hot" aria-hidden="true"></i></span>
+            <p class="fw-semibold text-body mb-1">Bugün için randevunuz yok.</p>
+            <p class="small mb-0">Yeni talepler geldiğinde burada ve "Onay bekleyen" kutusunda görünür.</p>
+        </div>
     }
     @foreach (var s in Model.Bugun.OrderBy(s => s.Randevu.Baslangic))
     {
         var r = s.Randevu;
         <div class="vk-list-row d-flex flex-wrap align-items-center justify-content-between gap-3">
             <div class="d-flex align-items-center gap-3">
-                <div class="fw-bold fs-5 vk-tabular" style="min-width: 54px;">@r.Baslangic.ToString("HH:mm")</div>
+                <div class="vk-time">@r.Baslangic.ToString("HH:mm")</div>
                 <div>
                     <div class="fw-semibold">@r.EvcilHayvan.Ad <span class="text-secondary fw-normal">· @r.Hizmet.Ad</span></div>
                     <div class="small text-secondary">@r.EvcilHayvan.Sahip.Ad @r.EvcilHayvan.Sahip.Soyad · @r.SureDakika dk</div>

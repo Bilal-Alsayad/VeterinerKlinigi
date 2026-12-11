@@ -45,7 +45,8 @@ public class VeterinerPanelController : PanelControllerBase
         {
             Tarih = bugun,
             Bugun = bugunku.Veri!.Select(r => RandevuSatiri.Olustur(r, ctx, _randevular)).ToList(),
-            BekleyenSayisi = bekleyen.Veri!.Count
+            BekleyenSayisi = bekleyen.Veri!.Count,
+            BugunSayisi = bugunku.Veri!.Count(r => r.Durum is not (RandevuDurumu.Iptal or RandevuDurumu.Reddedildi))
         });
     }
 

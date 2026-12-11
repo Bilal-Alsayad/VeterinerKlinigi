@@ -2,10 +2,10 @@
 @model AsiDuzenleme
 @{
     ViewData["Title"] = Model.Girdi.AsiAdi;
-    ViewData["Bolum"] = "Aşı Kayıtları";
+    ViewData["Bolum"] = "Aşı kayıtları";
 }
 
-<div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+<div class="vk-page-head">
     <div>
         <h1 class="vk-page-title">@Model.Girdi.AsiAdi</h1>
         <p class="text-secondary mb-0"><a class="text-decoration-none" asp-controller="Hayvanlar" asp-action="Detay" asp-route-id="@Model.EvcilHayvanId">@Model.HayvanAd</a></p>

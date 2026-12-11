@@ -2,7 +2,7 @@
 @model RandevuListeVM
 @{
     ViewData["Title"] = "Randevular";
-    ViewData["Bolum"] = Model.AdminMi ? "Operasyon" : "Hekim Paneli";
+    ViewData["Bolum"] = Model.AdminMi ? "Operasyon" : "Hekim paneli";
     var durumlar = new[]
     {
         (RandevuDurumu.Bekliyor, "Bekliyor"), (RandevuDurumu.Onaylandi, "Onaylandı"), (RandevuDurumu.Reddedildi, "Reddedildi"),
@@ -10,14 +10,14 @@
     };
 }
 
-<div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+<div class="vk-page-head">
     <div>
         <h1 class="vk-page-title">Randevular</h1>
         <p class="text-secondary mb-0">@(Model.AdminMi ? "Tüm kliniklerin randevuları." : "Size ait randevular.")</p>
     </div>
     @if (Model.AdminMi)
     {
-        <a class="btn btn-primary" asp-action="Olustur"><i class="bi bi-plus-lg me-1"></i>Yeni randevu</a>
+        <a class="btn btn-primary" asp-action="Olustur"><i class="bi bi-plus-lg me-1" aria-hidden="true"></i>Yeni randevu</a>
     }
 </div>
 

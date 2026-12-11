@@ -36,7 +36,7 @@ public class DashboardController : AdminControllerBase
             Bugun = bugunku.Take(ListeSiniri).Select(r => RandevuSatiri.Olustur(r, ctx, _randevular)).ToList(),
             Bekleyenler = bekleyen.Take(ListeSiniri).Select(r => RandevuSatiri.Olustur(r, ctx, _randevular)).ToList(),
             BekleyenSayisi = bekleyen.Count,
-            BugunSayisi = bugunku.Count
+            BugunSayisi = bugunku.Count(r => r.Durum is not (RandevuDurumu.Iptal or RandevuDurumu.Reddedildi))
         });
     }
 }

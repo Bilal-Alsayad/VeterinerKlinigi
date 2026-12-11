@@ -6,7 +6,7 @@
     var izin = (TakvimBolumuVM<VeterinerIzin, IzinFormVM>)ViewBag.Izin;
 }
 
-<div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+<div class="vk-page-head">
     <div>
         <h1 class="vk-page-title">
             @(string.IsNullOrEmpty(Model.Unvan) ? "" : Model.Unvan + " ")@Model.User.Ad @Model.User.Soyad

@@ -3,11 +3,11 @@
 @model HayvanDetayi
 @{
     ViewData["Title"] = Model.Ad;
-    ViewData["Bolum"] = User.IsInRole(Roller.Admin) ? "Evcil Hayvanlar" : "Hastalar";
+    ViewData["Bolum"] = User.IsInRole(Roller.Admin) ? "Evcil hayvanlar" : "Hastalar";
 }
 
 <div class="d-flex flex-wrap gap-2 justify-content-between align-items-center mb-3">
-    <a class="text-decoration-none small" asp-action="Index"><i class="bi bi-arrow-left me-1"></i>Listeye dön</a>
+    <a class="text-decoration-none small" asp-action="Index"><i class="bi bi-arrow-left me-1" aria-hidden="true"></i>Listeye dön</a>
     @if (User.IsInRole(Roller.Admin))
     {
         <div class="d-flex gap-2">

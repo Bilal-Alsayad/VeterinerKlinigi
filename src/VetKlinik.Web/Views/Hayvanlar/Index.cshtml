@@ -3,8 +3,8 @@
 @model List<HayvanListeOgesi>
 @{
     var admin = User.IsInRole(Roller.Admin);
-    ViewData["Title"] = admin ? "Evcil Hayvanlar" : "Hastalar";
-    ViewData["Bolum"] = admin ? "Operasyon" : "Hekim Paneli";
+    ViewData["Title"] = admin ? "Evcil hayvanlar" : "Hastalar";
+    ViewData["Bolum"] = admin ? "Operasyon" : "Hekim paneli";
 }
 
 <div class="mb-4">
@@ -27,7 +27,7 @@
                         <td>
                             <div class="d-flex align-items-center gap-2">
                                 @if (!string.IsNullOrEmpty(h.FotoYolu)) { <img class="vk-pet-thumb vk-pet-thumb-sm" src="~/@h.FotoYolu" alt="" /> }
-                                else { <div class="vk-pet-thumb vk-pet-thumb-sm vk-pet-placeholder" aria-hidden="true"><i class="bi bi-heart-pulse"></i></div> }
+                                else { <div class="vk-pet-thumb vk-pet-thumb-sm vk-pet-placeholder" aria-hidden="true"><i class="bi bi-heart-pulse" aria-hidden="true"></i></div> }
                                 <a class="fw-medium text-decoration-none" asp-action="Detay" asp-route-id="@h.Id">@h.Ad</a>
                             </div>
                         </td>

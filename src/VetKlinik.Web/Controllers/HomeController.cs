@@ -9,13 +9,16 @@ namespace VetKlinik.Web.Controllers;
 public class HomeController : Controller
 {
     private readonly IHerkeseAcikService _vitrin;
+    private readonly IBosSaatPanosuService _pano;
 
-    public HomeController(IHerkeseAcikService vitrin)
+    public HomeController(IHerkeseAcikService vitrin, IBosSaatPanosuService pano)
     {
         _vitrin = vitrin;
+        _pano = pano;
     }
 
-    public async Task<IActionResult> Index() => View(await _vitrin.AnaSayfaAsync());
+    public async Task<IActionResult> Index() =>
+        View(new AnaSayfaVM(await _vitrin.AnaSayfaAsync(), await _pano.GetirAsync(), await _pano.HekimleriGetirAsync()));
 
     public async Task<IActionResult> Klinik([FromRoute] int id)
     {

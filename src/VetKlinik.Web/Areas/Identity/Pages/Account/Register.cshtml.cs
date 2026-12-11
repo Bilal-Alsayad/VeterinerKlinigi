@@ -93,6 +93,9 @@ public class RegisterModel : PageModel
         await _userManager.AddToRoleAsync(kullanici, Roller.Uye);
 
         await _signInManager.SignInAsync(kullanici, isPersistent: false);
-        return LocalRedirect(returnUrl);
+        // Yeni üye, belirli bir sayfadan gelmediyse doğrudan kendi paneline gider.
+        return returnUrl == Url.Content("~/")
+            ? RedirectToAction("Index", "Panelim", new { area = "" })
+            : LocalRedirect(returnUrl);
     }
 }

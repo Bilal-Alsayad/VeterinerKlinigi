@@ -17,10 +17,12 @@ public class RandevularimController : PanelControllerBase
     private readonly IEvcilHayvanService _hayvanlar;
     private readonly IKullaniciBaglamiSaglayici _baglam;
     private readonly ISaat _saat;
+    private readonly IBosSaatPanosuService _pano;
 
     public RandevularimController(IRandevuService randevular, IKlinikService klinikler, IEvcilHayvanService hayvanlar,
-        IKullaniciBaglamiSaglayici baglam, ISaat saat)
+        IKullaniciBaglamiSaglayici baglam, ISaat saat, IBosSaatPanosuService pano)
     {
+        _pano = pano;
         _randevular = randevular;
         _klinikler = klinikler;
         _hayvanlar = hayvanlar;
@@ -42,9 +44,12 @@ public class RandevularimController : PanelControllerBase
     }
 
     // klinikId: klinik detay sayfasındaki "Bu klinikten randevu al" bağlantısı kliniği seçili getirir.
-    public async Task<IActionResult> Al([FromQuery] int? klinikId)
+    // hizmetId/veterinerId/tarih/saat: ana sayfadaki boş saat panosundan gelen seçim (sunucu yine her şeyi doğrular).
+    public async Task<IActionResult> Al([FromQuery] int? klinikId, [FromQuery] int? hizmetId, [FromQuery] int? veterinerId,
+        [FromQuery] DateOnly? tarih, [FromQuery] TimeOnly? saat)
     {
-        var vm = new RandevuFormVM { KlinikId = klinikId };
+        var vm = new RandevuFormVM { KlinikId = klinikId, HizmetId = hizmetId, VeterinerId = veterinerId, Tarih = tarih, Saat = saat };
+        ModelState.Clear();
         await ListeleriYukleAsync(vm);
         return View(vm);
     }
@@ -93,5 +98,9 @@ public class RandevularimController : PanelControllerBase
         vm.Hayvanlar = (await _hayvanlar.ListeleAsync(ctx))
             .Select(h => new SelectListItem($"{h.Ad} ({h.TurAd})", h.Id.ToString(), h.Id == vm.EvcilHayvanId))
             .ToList();
+        if (vm.VeterinerId is int vetId)
+        {
+            vm.SeciliVeterinerAd = await _pano.HekimAdiGetirAsync(vetId);
+        }
     }
 }

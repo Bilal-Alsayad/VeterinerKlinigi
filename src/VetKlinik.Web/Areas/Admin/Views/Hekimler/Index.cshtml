@@ -2,17 +2,17 @@
 @model List<VeterinerOzeti>
 @{
     ViewData["Title"] = "Hekimler";
-    ViewData["Bolum"] = "Klinik Yönetimi";
+    ViewData["Bolum"] = "Klinik yönetimi";
     var klinikler = (List<SelectListItem>)ViewBag.Klinikler;
     int? klinikId = ViewBag.KlinikId;
 }
 
-<div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+<div class="vk-page-head">
     <div>
         <h1 class="vk-page-title">Hekimler</h1>
         <p class="text-secondary mb-0">Hekim eklemek aynı zamanda giriş hesabını oluşturur.</p>
     </div>
-    <a class="btn btn-primary" asp-action="Create" asp-route-klinikId="@klinikId"><i class="bi bi-plus-lg me-1"></i>Yeni hekim</a>
+    <a class="btn btn-primary" asp-action="Create" asp-route-klinikId="@klinikId"><i class="bi bi-plus-lg me-1" aria-hidden="true"></i>Yeni hekim</a>
 </div>
 
 <form method="get" class="row g-2 mb-3">

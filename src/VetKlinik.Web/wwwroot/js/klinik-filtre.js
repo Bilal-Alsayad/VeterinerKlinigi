@@ -2,8 +2,8 @@
 (function ($) {
     $("[data-klinik-filtre]").on("click", function () {
         var sadeceAcik = $(this).data("klinik-filtre") === "acik";
-        $("[data-klinik-filtre]").removeClass("btn-primary").addClass("btn-outline-secondary");
-        $(this).removeClass("btn-outline-secondary").addClass("btn-primary");
+        $("[data-klinik-filtre]").removeClass("btn-primary").addClass("btn-outline-secondary").attr("aria-pressed", "false");
+        $(this).removeClass("btn-outline-secondary").addClass("btn-primary").attr("aria-pressed", "true");
 
         var $kartlar = $("[data-klinik]");
         $kartlar.removeClass("d-none");

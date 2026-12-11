@@ -15,14 +15,14 @@
         <div>
             <div class="fw-semibold">@r.Hizmet.Ad</div>
             <div class="small text-secondary">@r.EvcilHayvan.Ad · @hekim · @r.Hizmet.Klinik.Ad</div>
-            <div class="small text-secondary vk-tabular"><i class="bi bi-clock me-1"></i>@r.Baslangic.ToString("HH:mm") – @r.Bitis.ToString("HH:mm") · @r.Ucret.ToString("C2")</div>
+            <div class="small text-secondary vk-tabular"><i class="bi bi-clock me-1" aria-hidden="true"></i>@r.Baslangic.ToString("HH:mm") – @r.Bitis.ToString("HH:mm") · @r.Ucret.ToString("C2")</div>
             @if (r.Durum == RandevuDurumu.Reddedildi && !string.IsNullOrWhiteSpace(r.RedNedeni))
             {
-                <div class="small text-danger mt-1"><i class="bi bi-info-circle me-1"></i>Red nedeni: @r.RedNedeni</div>
+                <div class="small text-danger mt-1"><i class="bi bi-info-circle me-1" aria-hidden="true"></i>Red nedeni: @r.RedNedeni</div>
             }
             @if (r.Durum == RandevuDurumu.Tamamlandi && !string.IsNullOrWhiteSpace(r.MuayeneNotu))
             {
-                <div class="small mt-1"><i class="bi bi-clipboard2-pulse me-1"></i>@r.MuayeneNotu</div>
+                <div class="small mt-1"><i class="bi bi-clipboard2-pulse me-1" aria-hidden="true"></i>@r.MuayeneNotu</div>
             }
         </div>
     </div>

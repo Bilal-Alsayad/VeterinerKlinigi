@@ -1,55 +1,508 @@
-/* Projeye özel küçük ayarlar. Renkler ve bileşenler theme.css içinde. */
+/* Sayfaya özel parçalar. Renkler ve temel bileşenler theme.css içinde. */
 
-/* Panel iskeleti (Layout B): tasarım dosyasındaki sabit yükseklik yerine ekran yüksekliği. */
-.vk-admin-shell {
-    min-height: 100vh;
-}
-
-.min-w-0 {
-    min-width: 0;
-}
+.min-w-0 { min-width: 0; }
 
 /* Form kartlarının okunaklı genişliği */
-.vk-form-card {
-    max-width: 720px;
-}
+.vk-form-card { max-width: 760px; }
 
-/* Evcil hayvan fotoğrafları: küçük (liste) ve büyük (detay) yuvarlak; foto yoksa ikonlu yer tutucu */
+/* ---------- Evcil hayvan fotoğrafları ---------- */
 .vk-pet-photo,
 .vk-pet-thumb {
-    object-fit: cover;
-    border-radius: 50%;
-    flex-shrink: 0;
+  object-fit: cover;
+  border-radius: 50%;
+  flex-shrink: 0;
 }
 
 .vk-pet-photo {
-    width: 112px;
-    height: 112px;
+  width: 120px;
+  height: 120px;
+  box-shadow: 0 0 0 4px var(--vk-surface), 0 0 0 5px var(--vk-line);
 }
 
-.vk-pet-thumb {
-    width: 56px;
-    height: 56px;
-}
-
-.vk-pet-thumb-sm {
-    width: 36px;
-    height: 36px;
-}
+.vk-pet-thumb { width: 56px; height: 56px; }
+.vk-pet-thumb-sm { width: 36px; height: 36px; }
 
 .vk-pet-placeholder {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background-color: var(--vk-primary-soft);
-    color: var(--vk-primary-soft-text);
-    font-size: 1.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--vk-leaf-soft);
+  color: var(--vk-leaf-soft-ink);
+  font-size: 1.5rem;
 }
 
-.vk-pet-photo.vk-pet-placeholder {
-    font-size: 2.5rem;
+.vk-pet-photo.vk-pet-placeholder { font-size: 2.5rem; }
+.vk-pet-thumb-sm.vk-pet-placeholder { font-size: 1rem; }
+
+/* ---------- Ana sayfa: açılış ---------- */
+.vk-hero {
+  padding: 2.5rem 0 4.5rem;
 }
 
-.vk-pet-thumb-sm.vk-pet-placeholder {
-    font-size: 1rem;
+@media (min-width: 992px) {
+  .vk-hero { padding: 3.5rem 0 5.5rem; }
+}
+
+.vk-clinic-status {
+  display: grid;
+  gap: 0.625rem;
+  max-width: 34rem;
+}
+
+.vk-clinic-status-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.75rem;
+  padding: 0.85rem 1rem;
+  background: var(--vk-surface);
+  border: 1px solid var(--vk-line);
+  border-radius: var(--vk-r);
+  color: var(--vk-ink);
+  text-decoration: none;
+  transition: border-color 0.15s var(--vk-ease), box-shadow 0.15s var(--vk-ease);
+}
+
+.vk-clinic-status-row:hover {
+  color: var(--vk-ink);
+  border-color: var(--vk-line-strong);
+}
+
+.vk-clinic-status-row .bi { color: var(--vk-ink-3); }
+
+.vk-clinic-status-row .fw-semibold { flex: 1 1 auto; min-width: 0; }
+
+.vk-clinic-status-row .bi { order: 3; }
+
+.vk-clinic-status-meta {
+  order: 4;
+  flex-basis: 100%;
+  padding-left: 1.3rem;
+  font-size: 0.875rem;
+  color: var(--vk-ink-2);
+}
+
+/* Boş saat panosu */
+.vk-board {
+  background: var(--vk-surface);
+  border: 1px solid var(--vk-line);
+  border-radius: var(--vk-r-xl);
+  box-shadow: var(--vk-shadow-lg);
+  padding: 1.5rem 1.5rem 1.25rem;
+  animation: vk-rise 0.7s var(--vk-ease) both;
+}
+
+@media (min-width: 768px) {
+  .vk-board { padding: 1.75rem 2rem 1.5rem; }
+}
+
+.vk-board-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--vk-line);
+}
+
+.vk-board-live {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--vk-leaf-soft-ink);
+  background: var(--vk-leaf-soft);
+  padding: 0.3rem 0.7rem 0.3rem 0.6rem;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.vk-board-live .vk-dot { width: 7px; height: 7px; box-shadow: 0 0 0 3px rgba(46, 158, 91, 0.2); }
+
+.vk-board-list {
+  max-height: 25.5rem;
+  overflow-y: auto;
+  margin-right: -0.5rem;
+  padding-right: 0.5rem;
+}
+
+.vk-board-row {
+  display: grid;
+  grid-template-columns: 38px minmax(0, 1fr);
+  gap: 0.5rem 0.875rem;
+  align-items: center;
+  padding: 1rem 0;
+  border-bottom: 1px solid var(--vk-line);
+  animation: vk-rise 0.6s var(--vk-ease) both;
+  animation-delay: calc(0.12s + var(--i, 0) * 0.06s);
+}
+
+.vk-board-row:last-child { border-bottom: 0; }
+
+.vk-board-slots {
+  grid-column: 2;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+
+
+.vk-slot-more {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 0.35rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--vk-ink-3);
+}
+
+.vk-board-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1rem;
+  padding-top: 1.125rem;
+  border-top: 1px solid var(--vk-line);
+}
+
+/* ---------- Ana sayfa: bölümler ---------- */
+.vk-section { padding: 4.5rem 0; }
+
+.vk-section-tint {
+  background: var(--vk-surface-2);
+  border-top: 1px solid var(--vk-line);
+  border-bottom: 1px solid var(--vk-line);
+}
+
+.vk-h2 {
+  font-family: var(--vk-font-display);
+  font-size: clamp(1.75rem, 3vw, 2.375rem);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  margin-bottom: 0.5rem;
+}
+
+.vk-section-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem 2rem;
+  margin-bottom: 2rem;
+}
+
+.vk-segment { display: inline-flex; gap: 0.375rem; }
+
+.vk-clinic-list { display: grid; gap: 1rem; }
+
+.vk-clinic {
+  display: grid;
+  gap: 1.25rem 2rem;
+  padding: 1.5rem;
+  background: var(--vk-surface);
+  border: 1px solid var(--vk-line);
+  border-radius: var(--vk-r-lg);
+}
+
+@media (min-width: 992px) {
+  .vk-clinic {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.2fr) minmax(12rem, 0.6fr);
+    align-items: start;
+    padding: 1.75rem 2rem;
+  }
+
+  .vk-clinic-side {
+    border-left: 1px solid var(--vk-line);
+    padding-left: 2rem;
+  }
+}
+
+.vk-roster {
+  display: grid;
+  gap: 0.75rem;
+}
+
+@media (min-width: 768px) {
+  .vk-roster { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+.vk-roster-item {
+  display: flex;
+  gap: 1rem;
+  align-items: flex-start;
+  padding: 1.125rem 1.25rem;
+  background: var(--vk-surface);
+  border: 1px solid var(--vk-line);
+  border-radius: var(--vk-r);
+}
+
+.vk-steps {
+  display: grid;
+  gap: 2rem;
+  margin-bottom: 3.5rem;
+}
+
+@media (min-width: 768px) {
+  .vk-steps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+.vk-steps li { max-width: 34ch; }
+
+.vk-step-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 50%;
+  background: var(--vk-sun);
+  color: #16301F;
+  font-family: var(--vk-font-display);
+  font-weight: 800;
+  margin-bottom: 1rem;
+}
+
+.vk-close {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.25rem 2rem;
+  padding: 2rem 2.25rem;
+  border-radius: var(--vk-r-xl);
+  background: #2F7A4D;
+  color: #E9F5EC;
+}
+
+.vk-close .vk-h2 { color: #FFFFFF; }
+
+[data-bs-theme="dark"] .vk-close { background: #1C3A28; }
+
+.vk-close .btn-light {
+  --bs-btn-bg: #FFFFFF;
+  --bs-btn-color: #16301F;
+  --bs-btn-border-color: #FFFFFF;
+  --bs-btn-hover-bg: #FFF3CF;
+  --bs-btn-hover-color: #16301F;
+  --bs-btn-hover-border-color: #FFF3CF;
+}
+
+/* ---------- Klinik detayı ---------- */
+.vk-hours {
+  display: grid;
+  gap: 0;
+}
+
+.vk-hours-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 0.625rem 0;
+  border-bottom: 1px solid var(--vk-line);
+  font-variant-numeric: tabular-nums;
+}
+
+.vk-hours-row:last-child { border-bottom: 0; }
+
+.vk-hours-row.is-today {
+  font-weight: 700;
+  color: var(--vk-leaf-soft-ink);
+  background: var(--vk-leaf-soft);
+  margin: 0 -0.75rem;
+  padding: 0.625rem 0.75rem;
+  border-radius: 10px;
+  border-bottom-color: transparent;
+}
+
+/* ---------- Giriş / kayıt ---------- */
+.vk-auth {
+  min-height: 100vh;
+  display: grid;
+}
+
+@media (min-width: 992px) {
+  .vk-auth { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+}
+
+.vk-auth-side {
+  display: none;
+  position: relative;
+  background: #2F7A4D;
+  color: #E9F5EC;
+  padding: 3rem;
+  overflow: hidden;
+}
+
+[data-bs-theme="dark"] .vk-auth-side { background: #163222; }
+
+@media (min-width: 992px) {
+  .vk-auth-side { display: flex; flex-direction: column; justify-content: space-between; }
+}
+
+.vk-auth-side .vk-brand { color: #FFFFFF; }
+
+.vk-auth-quote {
+  font-family: var(--vk-font-display);
+  font-size: clamp(2rem, 3.2vw, 3rem);
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.035em;
+  color: #FFFFFF;
+  max-width: 14ch;
+}
+
+.vk-auth-points {
+  display: grid;
+  gap: 0.75rem;
+  max-width: 28rem;
+}
+
+.vk-auth-points li {
+  display: flex;
+  gap: 0.75rem;
+  align-items: flex-start;
+}
+
+.vk-auth-points .bi { color: #F2C14E; font-size: 1.1rem; }
+
+.vk-auth-main {
+  display: flex;
+  flex-direction: column;
+  padding: 1.5rem;
+}
+
+@media (min-width: 576px) {
+  .vk-auth-main { padding: 2rem 3rem; }
+}
+
+.vk-auth-form {
+  width: 100%;
+  max-width: 420px;
+  margin: auto;
+  padding: 2rem 0;
+}
+
+.vk-auth-title { font-size: clamp(1.75rem, 3vw, 2.125rem); }
+.vk-auth-foot { color: rgba(233, 245, 236, 0.75); }
+
+/* Aşı uyarısı satırındaki simge */
+.vk-alert-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 11px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.vk-alert-icon.is-late { background: var(--vk-rose-soft); color: var(--vk-rose-ink); }
+.vk-alert-icon.is-soon { background: var(--vk-sun-soft); color: var(--vk-sun-ink); }
+
+/* Hayvan kartları */
+.vk-pet-card {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  padding: 1.125rem 1.25rem;
+  height: 100%;
+  background: var(--vk-surface);
+  border: 1px solid var(--vk-line);
+  border-radius: var(--vk-r-lg);
+  color: var(--vk-ink);
+  text-decoration: none;
+  transition: border-color 0.15s var(--vk-ease), transform 0.15s var(--vk-ease);
+}
+
+.vk-pet-card:hover {
+  color: var(--vk-ink);
+  border-color: var(--vk-line-strong);
+  transform: translateY(-1px);
+}
+
+.vk-pet-card .bi-chevron-right { color: var(--vk-ink-3); margin-left: auto; }
+.vk-sticky { top: 96px; }
+
+/* Randevu satırındaki saat */
+.vk-time {
+  font-family: var(--vk-font-display);
+  font-size: 1.25rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  min-width: 3.75rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--vk-ink);
+}
+
+/* Randevu formu: özet ve hekim saat kutuları (kutular randevu-formu.js ile oluşur) */
+.vk-summary { margin: 0; }
+
+.vk-summary > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.75rem 0;
+  border-bottom: 1px dashed var(--vk-line-strong);
+}
+
+.vk-summary > div:first-child { padding-top: 0; }
+
+.vk-summary dt { font-weight: 500; color: var(--vk-ink-2); font-size: 0.875rem; flex-shrink: 0; white-space: nowrap; }
+.vk-summary dd { margin: 0; font-weight: 600; text-align: right; }
+
+#saat-alani > .border {
+  border-color: var(--vk-line) !important;
+  border-radius: var(--vk-r) !important;
+  background: var(--vk-surface);
+}
+
+#saat-alani > .border:hover { border-color: var(--vk-line-strong) !important; }
+
+#hizmet-listesi .vk-select-card .fw-semibold { font-size: 1rem; }
+
+.vk-pending-hint {
+  padding: 0.75rem 1rem;
+  border-radius: var(--vk-r-sm);
+  background: var(--vk-sun-soft);
+  color: var(--vk-sun-ink);
+  font-weight: 500;
+  font-size: 0.9375rem;
+}
+
+/* Açılış ızgarası: telefonda başlık → pano → açıklama; geniş ekranda pano sağda */
+.vk-hero-grid {
+  display: grid;
+  grid-template-areas: "title" "board" "info";
+  gap: 1.75rem;
+}
+
+.vk-hero-title { grid-area: title; }
+.vk-hero-title .vk-display-title { margin-bottom: 0 !important; }
+.vk-hero-board { grid-area: board; min-width: 0; }
+.vk-hero-info { grid-area: info; }
+
+@media (max-width: 575.98px) {
+  .vk-hero { padding-top: 1.5rem; }
+  .vk-hero-title .vk-display-title { font-size: 2.375rem; }
+  .vk-hero-grid { gap: 1.25rem; }
+  .vk-board { padding: 1.125rem 1.125rem 1rem; border-radius: var(--vk-r-lg); }
+  .vk-board-row { padding: 0.75rem 0; }
+  .vk-board-slots { grid-column: 1 / -1; }
+  .vk-slot-pill { min-width: 3.9rem; padding: 0.4rem 0.6rem; }
+}
+
+@media (min-width: 992px) {
+  .vk-hero-grid {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    grid-template-rows: auto 1fr;
+    grid-template-areas: "title board" "info board";
+    column-gap: 3rem;
+    row-gap: 1.75rem;
+    align-items: start;
+  }
+
+  .vk-hero-title { padding-top: 1.5rem; }
 }

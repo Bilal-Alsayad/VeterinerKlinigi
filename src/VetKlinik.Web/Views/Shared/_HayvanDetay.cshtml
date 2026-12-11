@@ -10,7 +10,7 @@
         }
         else
         {
-            <div class="vk-pet-photo vk-pet-placeholder" aria-hidden="true"><i class="bi bi-heart-pulse"></i></div>
+            <div class="vk-pet-photo vk-pet-placeholder" aria-hidden="true"><i class="bi bi-heart-pulse" aria-hidden="true"></i></div>
         }
 
         <div class="flex-grow-1">
@@ -36,7 +36,7 @@
                 <h2 class="vk-section-title">Aşı takvimi</h2>
                 @if (Model.AsiYonetebilir)
                 {
-                    <a class="btn btn-sm btn-primary" asp-area="" asp-controller="AsiKayitlari" asp-action="Ekle" asp-route-hayvanId="@Model.Id"><i class="bi bi-plus-lg me-1"></i>Aşı ekle</a>
+                    <a class="btn btn-sm btn-primary" asp-area="" asp-controller="AsiKayitlari" asp-action="Ekle" asp-route-hayvanId="@Model.Id"><i class="bi bi-plus-lg me-1" aria-hidden="true"></i>Aşı ekle</a>
                 }
             </div>
 
@@ -108,7 +108,7 @@
             <div class="card-header"><h2 class="vk-section-title">Muayene geçmişi</h2></div>
             @if (Model.Muayeneler.Count == 0)
             {
-                <div class="card-body text-secondary">Tamamlanmış muayene yok.</div>
+                <div class="vk-empty">Tamamlanmış muayene yok.</div>
             }
             @foreach (var m in Model.Muayeneler)
             {

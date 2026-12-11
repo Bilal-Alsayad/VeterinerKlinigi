@@ -1,14 +1,14 @@
 @page
 @model RegisterModel
 @{
-    ViewData["Title"] = "Kayıt Ol";
+    ViewData["Title"] = "Kayıt ol";
     Layout = "/Views/Shared/_AuthLayout.cshtml";
 }
 
-<div class="card">
-    <div class="card-body p-4">
-        <h1 class="vk-page-title text-center">Hesap Oluştur</h1>
-        <p class="text-secondary text-center small mb-4">
+<div>
+    <div>
+        <h1 class="vk-page-title vk-auth-title mb-2">Hesap oluşturun</h1>
+        <p class="text-secondary mb-4">
             Evcil hayvanlarınızı kaydedin ve online randevu alın.
         </p>
 
@@ -47,12 +47,12 @@
                 <span asp-validation-for="Input.ConfirmPassword" class="text-danger small"></span>
             </div>
 
-            <button type="submit" class="btn btn-primary w-100 py-2">Kayıt Ol</button>
+            <button type="submit" class="btn btn-primary btn-lg w-100">Kayıt ol</button>
         </form>
 
-        <div class="text-center mt-4 pt-3 border-top small text-secondary">
+        <div class="mt-4 pt-4 border-top text-secondary">
             Zaten hesabınız var mı?
-            <a asp-page="./Login" asp-route-returnUrl="@Model.ReturnUrl" class="fw-medium text-decoration-none">Giriş yapın</a>
+            <a asp-page="./Login" asp-route-returnUrl="@Model.ReturnUrl" class="fw-semibold">Giriş yapın</a>
         </div>
     </div>
 </div>

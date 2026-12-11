@@ -1,14 +1,14 @@
 @page
 @model LoginModel
 @{
-    ViewData["Title"] = "Giriş Yap";
+    ViewData["Title"] = "Giriş yap";
     Layout = "/Views/Shared/_AuthLayout.cshtml";
 }
 
-<div class="card">
-    <div class="card-body p-4">
-        <h1 class="vk-page-title text-center">Giriş Yap</h1>
-        <p class="text-secondary text-center small mb-4">
+<div>
+    <div>
+        <h1 class="vk-page-title vk-auth-title mb-2">Tekrar hoş geldiniz</h1>
+        <p class="text-secondary mb-4">
             Randevularınızı ve evcil hayvan kayıtlarınızı yönetmek için hesabınıza giriş yapın.
         </p>
 
@@ -32,12 +32,12 @@
                 <label asp-for="Input.RememberMe" class="form-check-label small">Beni hatırla</label>
             </div>
 
-            <button type="submit" class="btn btn-primary w-100 py-2">Giriş Yap</button>
+            <button type="submit" class="btn btn-primary btn-lg w-100">Giriş yap</button>
         </form>
 
-        <div class="text-center mt-4 pt-3 border-top small text-secondary">
+        <div class="mt-4 pt-4 border-top text-secondary">
             Hesabınız yok mu?
-            <a asp-page="./Register" asp-route-returnUrl="@Model.ReturnUrl" class="fw-medium text-decoration-none">Kayıt olun</a>
+            <a asp-page="./Register" asp-route-returnUrl="@Model.ReturnUrl" class="fw-semibold">Kayıt olun</a>
         </div>
     </div>
 </div>

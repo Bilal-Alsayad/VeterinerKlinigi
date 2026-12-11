@@ -1,120 +1,109 @@
 @{
     // Ana sayfadaki bölümler ekranın tamamına yayılır; diğer sayfalar ortalanmış kutuda kalır.
     var tamGenislik = ViewData["TamGenislik"] is true;
+    var controller = ViewContext.RouteData.Values["controller"] as string;
+    string Aktif(string ad) => controller == ad ? "active" : "";
+    string? Sayfa(string ad) => controller == ad ? "page" : null;
 }
 <!DOCTYPE html>
 <html lang="tr">
 <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>@ViewData["Title"] - VetKlinik</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
-    <link rel="stylesheet" href="~/lib/bootstrap-icons/font/bootstrap-icons.min.css" />
-    <link rel="stylesheet" href="~/css/theme.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <partial name="_HeadOrtak" />
 </head>
 <body class="d-flex flex-column min-vh-100">
+    <a class="visually-hidden-focusable position-absolute top-0 start-0 m-2 btn btn-primary vk-skip" href="#icerik">İçeriğe geç</a>
 
     @* Layout A: herkese açık sayfalar ve üye sayfaları *@
-    <header class="vk-navbar sticky-top">
-        <nav class="navbar navbar-expand-lg py-2" aria-label="Ana gezinme">
+    <header class="vk-navbar sticky-top" data-yapiskan-ust>
+        <nav class="navbar navbar-expand-lg py-0" aria-label="Ana gezinme">
             <div class="container vk-container">
-                <a class="navbar-brand d-flex align-items-center gap-2 fw-bold text-primary" asp-area="" asp-controller="Home" asp-action="Index">
-                    <i class="bi bi-heart-pulse fs-4"></i>
-                    <span>VetKlinik</span>
+                <a class="vk-brand me-4" asp-area="" asp-controller="Home" asp-action="Index" aria-label="VetKlinik ana sayfa">
+                    Vet<span class="vk-brand-dot" aria-hidden="true"></span>Klinik
                 </a>
 
-                <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#anaMenu" aria-controls="anaMenu" aria-expanded="false" aria-label="Menüyü aç">
-                    <span class="navbar-toggler-icon"></span>
-                </button>
+                <div class="d-flex align-items-center gap-1 d-lg-none ms-auto">
+                    <partial name="_TemaDugmesi" />
+                    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#anaMenu" aria-controls="anaMenu" aria-expanded="false" aria-label="Menüyü aç">
+                        <i class="bi bi-list fs-3" aria-hidden="true"></i>
+                    </button>
+                </div>
 
-                <div class="collapse navbar-collapse" id="anaMenu">
-                    <ul class="navbar-nav mx-auto mb-2 mb-lg-0 gap-1">
-                        <li class="nav-item">
-                            <a class="nav-link" asp-area="" asp-controller="Home" asp-action="Index">Ana Sayfa</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link" asp-area="" asp-controller="Home" asp-action="Index" asp-fragment="klinikler">Klinikler</a>
-                        </li>
+                <div class="collapse navbar-collapse pb-3 pb-lg-0" id="anaMenu">
+                    <ul class="navbar-nav vk-nav-center mx-lg-auto mb-2 mb-lg-0 gap-1">
                         @if (User.IsInRole(Roller.Uye))
                         {
                             <li class="nav-item">
-                                <a class="nav-link" asp-area="" asp-controller="Panelim" asp-action="Index">Panelim</a>
+                                <a class="nav-link @Aktif("Panelim")" aria-current="@Sayfa("Panelim")" asp-area="" asp-controller="Panelim" asp-action="Index">Panelim</a>
                             </li>
                             <li class="nav-item">
-                                <a class="nav-link d-flex align-items-center gap-2" asp-area="" asp-controller="Hayvanlarim" asp-action="Index">
+                                <a class="nav-link d-flex align-items-center gap-2 @Aktif("Hayvanlarim")" aria-current="@Sayfa("Hayvanlarim")" asp-area="" asp-controller="Hayvanlarim" asp-action="Index">
                                     Hayvanlarım
                                     @await Component.InvokeAsync("AsiUyari")
                                 </a>
                             </li>
                             <li class="nav-item">
-                                <a class="nav-link" asp-area="" asp-controller="Randevularim" asp-action="Index">Randevularım</a>
+                                <a class="nav-link @Aktif("Randevularim")" aria-current="@Sayfa("Randevularim")" asp-area="" asp-controller="Randevularim" asp-action="Index">Randevularım</a>
                             </li>
                         }
                         @if (User.IsInRole(Roller.Admin))
                         {
                             <li class="nav-item">
-                                <a class="nav-link" asp-area="Admin" asp-controller="Dashboard" asp-action="Index">Admin Paneli</a>
+                                <a class="nav-link" asp-area="Admin" asp-controller="Dashboard" asp-action="Index">Yönetim paneli</a>
                             </li>
                         }
                         @if (User.IsInRole(Roller.Veteriner))
                         {
                             <li class="nav-item">
-                                <a class="nav-link" asp-area="" asp-controller="VeterinerPanel" asp-action="Index">Hekim Paneli</a>
+                                <a class="nav-link" asp-area="" asp-controller="VeterinerPanel" asp-action="Index">Hekim paneli</a>
                             </li>
                         }
                     </ul>
-                    @if (User.IsInRole(Roller.Uye))
-                    {
-                        <a class="btn btn-primary btn-sm px-3 py-2 me-3" asp-area="" asp-controller="Randevularim" asp-action="Al">
-                            <i class="bi bi-calendar-plus me-1"></i>Randevu Al
-                        </a>
-                    }
-                    <partial name="_LoginPartial" />
+                    <div class="d-flex flex-wrap align-items-center gap-2 ms-lg-auto">
+                        <span class="d-none d-lg-inline-flex"><partial name="_TemaDugmesi" /></span>
+                        @if (User.IsInRole(Roller.Uye))
+                        {
+                            <a class="btn btn-primary" asp-area="" asp-controller="Randevularim" asp-action="Al">
+                                <i class="bi bi-calendar-plus me-1" aria-hidden="true"></i>Randevu al
+                            </a>
+                        }
+                        <partial name="_LoginPartial" />
+                    </div>
                 </div>
             </div>
         </nav>
     </header>
 
-    <main class="flex-grow-1 @(tamGenislik ? "" : "py-4")">
-        <div class="@(tamGenislik ? "" : "container vk-container")">
-            @if (TempData["Basari"] is string basariMesaji)
-            {
-                <div class="alert alert-success alert-dismissible fade show d-flex align-items-center gap-2" role="alert">
-                    <i class="bi bi-check-circle"></i>
-                    <div>@basariMesaji</div>
-                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Kapat"></button>
-                </div>
-            }
-            @if (TempData["Hata"] is string hataMesaji)
-            {
-                <div class="alert alert-danger alert-dismissible fade show d-flex align-items-center gap-2" role="alert">
-                    <i class="bi bi-exclamation-circle"></i>
-                    <div>@hataMesaji</div>
-                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Kapat"></button>
-                </div>
-            }
-
+    <main id="icerik" class="flex-grow-1 @(tamGenislik ? "" : "py-4 py-lg-5")">
+        @if (tamGenislik)
+        {
+            <div class="container vk-container">
+                <partial name="_Bildirimler" />
+            </div>
             @RenderBody()
-        </div>
+        }
+        else
+        {
+            <div class="container vk-container">
+                <partial name="_Bildirimler" />
+                @RenderBody()
+            </div>
+        }
     </main>
 
-    <footer class="bg-white border-top py-4 mt-auto">
-        <div class="container vk-container d-flex flex-wrap align-items-center justify-content-between gap-3">
-            <div class="d-flex align-items-center gap-2 text-primary fw-bold">
-                <i class="bi bi-heart-pulse"></i>
-                <span>VetKlinik</span>
+    <footer class="vk-footer mt-auto">
+        <div class="container vk-container py-4 d-flex flex-wrap align-items-center justify-content-between gap-3">
+            <div class="d-flex flex-wrap align-items-center gap-3">
+                <a class="vk-brand vk-brand-sm" asp-area="" asp-controller="Home" asp-action="Index">Vet<span class="vk-brand-dot" aria-hidden="true"></span>Klinik</a>
+                <span class="small">Klinik randevusu ve aşı takibi, tek yerde.</span>
             </div>
-            <div class="small text-secondary">&copy; 2026 VetKlinik</div>
+            <div class="small vk-tabular">&copy; 2026 VetKlinik</div>
         </div>
     </footer>
 
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>
+    <script src="~/js/vk-secici.js" asp-append-version="true"></script>
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

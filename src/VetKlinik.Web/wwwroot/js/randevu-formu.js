@@ -23,6 +23,9 @@
     var ilkVet = String($form.data("sec-vet") || "");
     var ilkSaat = String($form.data("sec-saat") || "");
     var ilkYukleme = true;
+    // Ana sayfadaki panodan gelen hekim+saat, hayvan seçilip saatler ilk kez yüklenene kadar bekletilir.
+    var ilkVetAd = String($form.data("sec-vet-ad") || "");
+    var bekleyenSecim = ilkVet && ilkSaat ? { vet: ilkVet, saat: ilkSaat, ad: ilkVetAd } : null;
     var hizmetler = {};
 
     function para(sayi) {
@@ -41,11 +44,24 @@
         return detay || "Beklenmeyen bir hata oluştu. Lütfen tekrar deneyin.";
     }
 
+    function bekleyenSecimMetni() {
+        return bekleyenSecim.ad ? bekleyenSecim.ad + " · " + bekleyenSecim.saat : bekleyenSecim.saat;
+    }
+
     function ozetiGuncelle(vetAd) {
         var h = hizmetler[$hizmetId.val()];
         $("#ozet-hizmet").text(h ? h.ad + " (" + h.sureDakika + " dk)" : "-");
         $("#ozet-ucret").text(h ? para(h.ucret) : "-");
-        $("#ozet-saat").text(vetAd && $saat.val() ? vetAd + " · " + $saat.val() : "-");
+        var $ozetSaat = $("#ozet-saat");
+        if (vetAd && $saat.val()) {
+            $ozetSaat.text(vetAd + " · " + $saat.val());
+        } else if (bekleyenSecim) {
+            $ozetSaat.empty()
+                .append(document.createTextNode(bekleyenSecimMetni()))
+                .append($("<span class='d-block small fw-normal text-secondary'>").text("hayvan seçilince onaylanır"));
+        } else {
+            $ozetSaat.text("-");
+        }
     }
 
     // Gizli alandaki hata mesajı, seçim yapılınca kaybolsun.
@@ -124,7 +140,11 @@
     function saatleriYukle() {
         var hizmet = $hizmetId.val(), hayvan = $hayvan.val(), tarih = $tarih.val();
         if (!hizmet || !hayvan || !tarih) {
-            if (!ilkYukleme) { saatleriTemizle(); }
+            if (bekleyenSecim) {
+                mesaj($saatAlani, "Seçtiğiniz " + bekleyenSecimMetni() + " saati, evcil hayvanınızı seçince burada işaretlenecek.", "vk-pending-hint");
+            } else if (!ilkYukleme) {
+                saatleriTemizle();
+            }
             return;
         }
 
@@ -152,20 +172,28 @@
                 });
 
                 // Daha önce seçilmiş saat hâlâ listedeyse yeniden işaretle.
-                var seciliVet = ilkYukleme ? ilkVet : $vetId.val();
-                var seciliSaat = ilkYukleme ? ilkSaat : $saat.val();
+                var seciliVet = bekleyenSecim ? bekleyenSecim.vet : $vetId.val();
+                var seciliSaat = bekleyenSecim ? bekleyenSecim.saat : $saat.val();
                 var $eski = $saatAlani.find(".vk-slot-pill").filter(function () {
                     return String($(this).data("vet")) === String(seciliVet) && String($(this).data("saat")) === String(seciliSaat);
                 });
                 if ($eski.length) {
                     $eski.addClass("selected");
+                    $vetId.val($eski.data("vet"));
+                    $saat.val($eski.data("saat"));
                     ozetiGuncelle($eski.data("ad"));
-                } else if (!ilkYukleme) {
+                } else if (!ilkYukleme || bekleyenSecim) {
+                    var kayipSaat = bekleyenSecim ? bekleyenSecimMetni() : null;
+                    bekleyenSecim = null;
                     $vetId.val("");
                     $saat.val("");
                     ozetiGuncelle();
+                    if (kayipSaat) {
+                        $saatAlani.prepend($("<p class='vk-pending-hint'>").text("Seçtiğiniz " + kayipSaat + " saati artık dolu; lütfen listeden başka bir saat seçin."));
+                    }
                 }
                 ilkYukleme = false;
+                bekleyenSecim = null;
             })
             .fail(function (xhr) { mesaj($saatAlani, hataMetni(xhr), "text-danger small"); });
     }
@@ -184,7 +212,7 @@
         ozetiGuncelle($(this).data("ad"));
     });
 
-    $klinik.on("change", function () { ilkYukleme = false; hizmetleriYukle(); saatleriTemizle(); });
+    $klinik.on("change", function () { ilkYukleme = false; bekleyenSecim = null; hizmetleriYukle(); saatleriTemizle(); });
     $hayvan.add($tarih).on("change", function () { ilkYukleme = false; saatleriYukle(); });
 
     if ($klinik.val()) {

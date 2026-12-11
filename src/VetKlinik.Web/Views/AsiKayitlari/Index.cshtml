@@ -2,12 +2,12 @@
 @using VetKlinik.Web.Services
 @model List<AsiListeOgesi>
 @{
-    ViewData["Title"] = "Aşı Kayıtları";
-    ViewData["Bolum"] = User.IsInRole(Roller.Admin) ? "Operasyon" : "Hekim Paneli";
+    ViewData["Title"] = "Aşı kayıtları";
+    ViewData["Bolum"] = User.IsInRole(Roller.Admin) ? "Operasyon" : "Hekim paneli";
 }
 
 <div class="mb-4">
-    <h1 class="vk-page-title">Aşı Kayıtları</h1>
+    <h1 class="vk-page-title">Aşı kayıtları</h1>
     <p class="text-secondary mb-0">Yeni kayıt eklemek için hayvanın sayfasındaki "Aşı ekle" düğmesini kullanın.</p>
 </div>
 

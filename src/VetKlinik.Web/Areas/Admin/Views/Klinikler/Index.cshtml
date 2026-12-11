@@ -1,15 +1,15 @@
 @model List<KlinikOzeti>
 @{
     ViewData["Title"] = "Klinikler";
-    ViewData["Bolum"] = "Klinik Yönetimi";
+    ViewData["Bolum"] = "Klinik yönetimi";
 }
 
-<div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+<div class="vk-page-head">
     <div>
         <h1 class="vk-page-title">Klinikler</h1>
         <p class="text-secondary mb-0">Kliniklerin bilgileri, çalışma saatleri ve tatil günleri.</p>
     </div>
-    <a class="btn btn-primary" asp-action="Create"><i class="bi bi-plus-lg me-1"></i>Yeni klinik</a>
+    <a class="btn btn-primary" asp-action="Create"><i class="bi bi-plus-lg me-1" aria-hidden="true"></i>Yeni klinik</a>
 </div>
 
 <div class="card">

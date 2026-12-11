@@ -1,147 +1,289 @@
 @using VetKlinik.Web.Services
-@model AnaSayfaVerisi
+@model AnaSayfaVM
 @{
     ViewData["Title"] = "Ana Sayfa";
     ViewData["TamGenislik"] = true;
-    var randevuLinkiGoster = !User.IsInRole(Roller.Admin) && !User.IsInRole(Roller.Veteriner);
+    var veri = Model.Veri;
+    var pano = Model.Pano;
+    // Hekim ve yönetici hesapları randevu almaz; onlara pano yalnızca bilgi olarak görünür.
+    var randevuAlabilir = !User.IsInRole(Roller.Admin) && !User.IsInRole(Roller.Veteriner);
+    const int CipSiniri = 6;
+
+    string GunMetni(BosSaatPanosu p) =>
+        p.Bugun ? "Bugün"
+        : p.Tarih == DateOnly.FromDateTime(DateTime.Today).AddDays(1) ? "Yarın"
+        : p.Tarih.ToString("d MMMM dddd");
+
+    string Bas(string adSoyad)
+    {
+        var parcalar = adSoyad.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        return string.Concat(parcalar.Take(2).Select(p => char.ToUpper(p[0])));
+    }
+
+    string SaatLinki(PanoHekimi h, string saat) =>
+        Url.Action("Al", "Randevularim", new { klinikId = h.KlinikId, hizmetId = h.HizmetId, veterinerId = h.VeterinerId, tarih = pano!.Tarih.ToString("yyyy-MM-dd"), saat })!;
 }
 
-<section class="py-5 bg-white border-bottom">
-    <div class="container vk-container py-lg-3">
-        <div class="text-uppercase fw-semibold text-primary mb-2" style="font-size: 0.75rem; letter-spacing: 0.08em;">
-            Çoklu Klinik Randevu ve Hasta Takibi
-        </div>
-        <h1 class="vk-display-title mb-3">Can dostlarınız için kolay ve hızlı randevu</h1>
-        <p class="text-secondary mb-4" style="font-size: 1.0625rem; max-width: 55ch;">
-            Kliniklerimizden uygun hekim saatini seçin, aşı takvimini zamanında takip edin ve
-            yapay zekâ asistanınızla kayıtlarınıza ulaşın.
-        </p>
-        <div class="d-flex flex-wrap align-items-center gap-4 small text-secondary">
-            @if (randevuLinkiGoster)
-            {
-                <a class="btn btn-primary" asp-controller="Randevularim" asp-action="Al"><i class="bi bi-calendar-plus me-1"></i>Randevu Al</a>
-            }
-            <a href="#klinikler" class="fw-semibold text-primary text-decoration-none">Klinikleri İncele <i class="bi bi-arrow-down ms-1"></i></a>
-            <span><strong class="text-body vk-tabular">@Model.AktifKlinikSayisi</strong> aktif klinik</span>
-            <span><strong class="text-body vk-tabular">@Model.AktifHekimSayisi</strong> aktif hekim</span>
-        </div>
-    </div>
-</section>
-
-<section class="py-5">
+@* 1. Açılış: bugünün gerçek boş saatleri *@
+<section class="vk-hero" aria-labelledby="hero-baslik">
     <div class="container vk-container">
-        <div class="row g-5 align-items-start">
-            <div class="col-lg-5">
-                <h2 class="vk-page-title mb-2">Klinik ziyaretlerini zahmetsiz hale getirin</h2>
-                <p class="text-secondary mb-0">Randevu, aşı takibi ve hasta kayıtları tek bir yerde.</p>
+        <div class="vk-hero-grid">
+            <div class="vk-hero-title">
+                <h1 id="hero-baslik" class="vk-display-title mb-4">
+                    Can dostunuz için <span class="vk-highlight">@(pano is { Bugun: false } ? "yakında" : "bugün")</span> yer var.
+                </h1>
             </div>
-            <div class="col-lg-7">
-                <div class="border-top">
-                    <div class="py-3 border-bottom d-flex align-items-baseline gap-4">
-                        <span class="small fw-semibold text-primary vk-tabular">01</span>
+            <div class="vk-hero-info">
+                <p class="vk-lead mb-4">
+                    Kliniklerimizdeki hekimlerin gerçek boş saatleri burada. Bir saat seçin, randevu talebiniz onay için hekime gitsin.
+                </p>
+
+                <ul class="vk-clinic-status list-unstyled mb-4" aria-label="Kliniklerin şu anki durumu">
+                    @foreach (var k in veri.Klinikler)
+                    {
+                        <li>
+                            <a asp-action="Klinik" asp-route-id="@k.Id" class="vk-clinic-status-row">
+                                <span class="vk-dot @(k.SuAnAcik ? "is-open" : "is-closed")" aria-hidden="true"></span>
+                                <span class="fw-semibold">@k.Ad</span>
+                                <span class="vk-clinic-status-meta vk-tabular">
+                                    @(k.SuAnAcik ? "Şu an açık" : "Şu an kapalı") · bugün @k.BugunMetni
+                                </span>
+                                <i class="bi bi-chevron-right ms-auto" aria-hidden="true"></i>
+                            </a>
+                        </li>
+                    }
+                </ul>
+
+                <p class="small text-secondary mb-0 vk-tabular">
+                    <strong class="text-body">@veri.AktifKlinikSayisi</strong> klinik ·
+                    <strong class="text-body">@veri.AktifHekimSayisi</strong> hekim ·
+                    <a href="#klinikler" class="fw-semibold">Klinikleri incele</a>
+                </p>
+            </div>
+            <div class="vk-hero-board">
+                <div class="vk-board" id="bos-saatler" data-pano>
+                    <div class="vk-board-head">
                         <div>
-                            <h3 class="vk-section-title mb-1">Online Randevu</h3>
-                            <p class="small text-secondary mb-0">Klinik, hizmet ve hekimin boş saatlerini görerek randevu talebi oluşturun.</p>
+                            <h2 class="vk-section-title mb-1">
+                                @(pano is null ? "Boş saatler" : $"{GunMetni(pano)} boş saatler")
+                            </h2>
+                            @if (pano is not null)
+                            {
+                                <div class="small text-secondary vk-tabular">
+                                    @pano.Tarih.ToString("d MMMM yyyy, dddd") · @pano.HizmetAd · @pano.SureDakika dk
+                                </div>
+                            }
                         </div>
+                        @if (pano is not null)
+                        {
+                            <span class="vk-board-live"><span class="vk-dot is-open" aria-hidden="true"></span>Canlı</span>
+                        }
                     </div>
-                    <div class="py-3 border-bottom d-flex align-items-baseline gap-4">
-                        <span class="small fw-semibold text-primary vk-tabular">02</span>
-                        <div>
-                            <h3 class="vk-section-title mb-1">Aşı Takibi</h3>
-                            <p class="small text-secondary mb-0">Yaklaşan ve geciken aşıları panelinizde uyarı olarak görün.</p>
+
+                    @if (pano is null)
+                    {
+                        <div class="vk-empty">
+                            <span class="vk-empty-circle mb-3"><i class="bi bi-calendar-x" aria-hidden="true"></i></span>
+                            <p class="fw-semibold text-body mb-1">Önümüzdeki 7 gün için boş saat görünmüyor.</p>
+                            <p class="small mb-0">Klinik saatlerini aşağıdan inceleyebilirsiniz.</p>
                         </div>
-                    </div>
-                    <div class="py-3 border-bottom d-flex align-items-baseline gap-4">
-                        <span class="small fw-semibold text-primary vk-tabular">03</span>
-                        <div>
-                            <h3 class="vk-section-title mb-1">Yapay Zekâ Asistanı (MCP)</h3>
-                            <p class="small text-secondary mb-0">Kişisel MCP tokenınızla aşı takvimini sorgulayın ve randevu açın.</p>
+                    }
+                    else
+                    {
+                        <ul class="vk-board-list list-unstyled mb-0">
+                            @{ var sira = 0; }
+                            @foreach (var h in pano.Hekimler)
+                            {
+                                var adi = string.IsNullOrEmpty(h.Unvan) ? h.AdSoyad : $"{h.Unvan} {h.AdSoyad}";
+                                <li class="vk-board-row" style="--i: @(sira++)">
+                                    <span class="vk-avatar" aria-hidden="true">@Bas(h.AdSoyad)</span>
+                                    <div class="vk-board-who">
+                                        <div class="fw-semibold">@adi</div>
+                                        <div class="small text-secondary">@(h.Uzmanliklar.Count > 0 ? string.Join(" · ", h.Uzmanliklar) : "Genel hekim") · @h.KlinikAd</div>
+                                    </div>
+                                    <div class="vk-board-slots" role="group" aria-label="@adi boş saatleri">
+                                        @foreach (var saat in h.Saatler.Take(CipSiniri))
+                                        {
+                                            if (randevuAlabilir)
+                                            {
+                                                <a class="vk-slot-pill" href="@SaatLinki(h, saat)" data-pano-saat data-ad="@adi" data-saat="@saat" aria-pressed="false">@saat</a>
+                                            }
+                                            else
+                                            {
+                                                <span class="vk-slot-pill is-static">@saat</span>
+                                            }
+                                        }
+                                        @if (h.Saatler.Count > CipSiniri)
+                                        {
+                                            <span class="vk-slot-more vk-tabular">+@(h.Saatler.Count - CipSiniri)</span>
+                                        }
+                                    </div>
+                                </li>
+                            }
+                        </ul>
+
+                        <div class="vk-board-foot">
+                            @if (randevuAlabilir)
+                            {
+                                <div class="small text-secondary" aria-live="polite" data-pano-ozet>Bir saat seçin.</div>
+                                <a class="btn btn-primary btn-lg" asp-controller="Randevularim" asp-action="Al" data-pano-cta>
+                                    Randevu al <i class="bi bi-arrow-right ms-1" aria-hidden="true"></i>
+                                </a>
+                            }
+                            else
+                            {
+                                <div class="small text-secondary">Hekim ve yönetici hesapları bu panodan randevu almaz.</div>
+                            }
                         </div>
-                    </div>
+                    }
                 </div>
             </div>
         </div>
     </div>
 </section>
 
-<section id="klinikler" class="py-5 bg-white border-top">
+@* 2. Klinikler *@
+<section id="klinikler" class="vk-section" aria-labelledby="klinik-baslik">
     <div class="container vk-container">
-        <div class="d-flex flex-wrap align-items-end justify-content-between gap-3 mb-4">
+        <div class="vk-section-head">
             <div>
-                <h2 class="vk-page-title">Kliniklerimiz</h2>
-                <p class="text-secondary mb-0">Çalışma saatlerini, hizmetleri ve hekimleri inceleyin.</p>
+                <h2 id="klinik-baslik" class="vk-h2">Kliniklerimiz</h2>
+                <p class="text-secondary mb-0">Çalışma saatleri, hizmetler ve hekimler. Durum anlık olarak güncellenir.</p>
             </div>
-            <div class="d-flex align-items-center gap-2" role="group" aria-label="Klinik durum filtresi">
-                <button type="button" class="btn btn-sm btn-primary" data-klinik-filtre="tumu">Tümü (@Model.Klinikler.Count)</button>
-                <button type="button" class="btn btn-sm btn-outline-secondary" data-klinik-filtre="acik">Şu an açık (@Model.Klinikler.Count(k => k.SuAnAcik))</button>
+            <div class="vk-segment" role="group" aria-label="Klinik durum filtresi">
+                <button type="button" class="btn btn-sm btn-primary" data-klinik-filtre="tumu">Tümü <span class="vk-tabular">(@veri.Klinikler.Count)</span></button>
+                <button type="button" class="btn btn-sm btn-outline-secondary" data-klinik-filtre="acik">Şu an açık <span class="vk-tabular">(@veri.Klinikler.Count(k => k.SuAnAcik))</span></button>
             </div>
         </div>
 
-        <div class="row g-4">
-            @foreach (var k in Model.Klinikler)
+        <div class="vk-clinic-list">
+            @foreach (var k in veri.Klinikler)
             {
-                <div class="col-md-6 col-lg-4" data-klinik data-acik="@(k.SuAnAcik ? "evet" : "hayir")">
-                    <article class="card h-100">
-                        <div class="card-body d-flex flex-column">
-                            <div class="d-flex align-items-start justify-content-between gap-2 mb-2">
-                                <h3 class="vk-section-title mb-0">@k.Ad</h3>
-                                <span class="vk-badge @(k.SuAnAcik ? "vk-badge-tamamlandi" : "vk-badge-iptal") text-nowrap">@(k.SuAnAcik ? "Şu an açık" : "Kapalı")</span>
-                            </div>
-                            <p class="small text-secondary mb-1"><i class="bi bi-geo-alt me-1 text-primary"></i>@k.Adres</p>
-                            <p class="small text-secondary mb-3 vk-tabular"><i class="bi bi-telephone me-1 text-primary"></i>@k.Telefon</p>
-                            <div class="d-flex flex-wrap gap-1 mb-3">
-                                @foreach (var hizmet in k.Hizmetler)
-                                {
-                                    <span class="vk-badge vk-badge-teal">@hizmet</span>
-                                }
-                                @if (k.Hizmetler.Count == 0)
-                                {
-                                    <span class="small text-secondary">Henüz hizmet yok.</span>
-                                }
-                            </div>
-                            <div class="mt-auto pt-3 border-top d-flex align-items-center justify-content-between small">
-                                <div class="text-secondary vk-tabular">Bugün <strong class="text-body">@k.BugunMetni</strong> · @k.Hizmetler.Count hizmet</div>
-                                <a asp-action="Klinik" asp-route-id="@k.Id" class="fw-semibold text-primary text-decoration-none text-nowrap">Detayları Gör <i class="bi bi-arrow-right"></i></a>
-                            </div>
+                <article class="vk-clinic" data-klinik data-acik="@(k.SuAnAcik ? "evet" : "hayir")">
+                    <div class="vk-clinic-main">
+                        <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+                            <h3 class="vk-section-title">@k.Ad</h3>
+                            <span class="vk-badge @(k.SuAnAcik ? "vk-badge-tamamlandi" : "vk-badge-iptal")">@(k.SuAnAcik ? "Şu an açık" : "Kapalı")</span>
                         </div>
-                    </article>
-                </div>
+                        <p class="small text-secondary mb-1"><i class="bi bi-geo-alt me-2" aria-hidden="true"></i>@k.Adres</p>
+                        <p class="small text-secondary mb-0 vk-tabular"><i class="bi bi-telephone me-2" aria-hidden="true"></i>@k.Telefon</p>
+                    </div>
+                    <div class="vk-clinic-services">
+                        <div class="small fw-semibold mb-2">Hizmetler</div>
+                        <div class="d-flex flex-wrap gap-1">
+                            @foreach (var hizmet in k.Hizmetler)
+                            {
+                                <span class="vk-badge">@hizmet</span>
+                            }
+                            @if (k.Hizmetler.Count == 0)
+                            {
+                                <span class="small text-secondary">Henüz hizmet yok.</span>
+                            }
+                        </div>
+                    </div>
+                    <div class="vk-clinic-side">
+                        <div class="small text-secondary">Bugün</div>
+                        <div class="fw-semibold vk-tabular mb-3">@k.BugunMetni</div>
+                        <div class="d-flex flex-wrap gap-2">
+                            <a asp-action="Klinik" asp-route-id="@k.Id" class="btn btn-sm btn-outline-secondary">Detaylar</a>
+                            @if (randevuAlabilir)
+                            {
+                                <a asp-controller="Randevularim" asp-action="Al" asp-route-klinikId="@k.Id" class="btn btn-sm btn-primary">Randevu al</a>
+                            }
+                        </div>
+                    </div>
+                </article>
             }
-            @if (Model.Klinikler.Count == 0)
+            @if (veri.Klinikler.Count == 0)
             {
-                <div class="col-12 text-secondary">Henüz klinik yok.</div>
+                <div class="vk-empty">Henüz klinik yok.</div>
             }
-            <div class="col-12 text-secondary d-none" data-klinik-bos>Şu an açık klinik yok.</div>
+            <div class="vk-empty d-none" data-klinik-bos>Şu an açık klinik yok.</div>
         </div>
     </div>
 </section>
 
-<section class="py-5 text-white" style="background-color: #0F766E;">
-    <div class="container vk-container">
-        <div class="mb-4 pb-3" style="border-bottom: 1px solid rgba(255,255,255,0.2);">
-            <h2 class="vk-page-title text-white mb-1">Nasıl Çalışır?</h2>
-            <p class="mb-0" style="color: #CCFBF1;">Üç adımda randevunuzu oluşturun.</p>
+@* 3. Hekimler *@
+@if (Model.Hekimler.Count > 0)
+{
+    <section class="vk-section vk-section-tint" aria-labelledby="hekim-baslik">
+        <div class="container vk-container">
+            <div class="row g-5">
+                <div class="col-lg-4">
+                    <h2 id="hekim-baslik" class="vk-h2">Hekimlerimiz</h2>
+                    <p class="text-secondary">
+                        Egzotik türler (kuş, kaplumbağa, tavşan) yalnızca o uzmanlığa sahip hekimlere yönlendirilir. Randevu formu buna göre saat gösterir.
+                    </p>
+                </div>
+                <div class="col-lg-8">
+                    <ul class="vk-roster list-unstyled mb-0">
+                        @foreach (var h in Model.Hekimler)
+                        {
+                            <li class="vk-roster-item">
+                                <span class="vk-avatar vk-avatar-lg" aria-hidden="true">@Bas(h.AdSoyad)</span>
+                                <div class="min-w-0">
+                                    <div class="fw-semibold">@(string.IsNullOrEmpty(h.Unvan) ? h.AdSoyad : $"{h.Unvan} {h.AdSoyad}")</div>
+                                    <a class="small text-secondary text-decoration-none" asp-action="Klinik" asp-route-id="@h.KlinikId">@h.KlinikAd</a>
+                                    <div class="d-flex flex-wrap gap-1 mt-2">
+                                        @foreach (var u in h.Uzmanliklar)
+                                        {
+                                            <span class="vk-badge vk-badge-teal">@u</span>
+                                        }
+                                        @if (h.Uzmanliklar.Count == 0)
+                                        {
+                                            <span class="vk-badge">Genel hekim</span>
+                                        }
+                                    </div>
+                                </div>
+                            </li>
+                        }
+                    </ul>
+                </div>
+            </div>
         </div>
-        <div class="row g-4">
-            <div class="col-md-4">
-                <div class="small fw-semibold mb-2 vk-tabular" style="color: #CCFBF1;">ADIM 01</div>
-                <h3 class="fs-5 fw-semibold text-white mb-2">Hesap oluştur</h3>
-                <p class="small mb-0" style="color: rgba(255,255,255,0.85);">Ücretsiz üye kaydınızla kişisel panelinize girin.</p>
+    </section>
+}
+
+@* 4. Nasıl çalışır + kapanış *@
+<section class="vk-section" aria-labelledby="nasil-baslik">
+    <div class="container vk-container">
+        <h2 id="nasil-baslik" class="vk-h2 mb-4">Üç adımda randevu</h2>
+        <ol class="vk-steps list-unstyled">
+            <li>
+                <span class="vk-step-num vk-tabular" aria-hidden="true">1</span>
+                <h3 class="vk-section-title mb-1">Hesap oluşturun</h3>
+                <p class="text-secondary mb-0">Ücretsiz üyelikle kendi panelinize girin.</p>
+            </li>
+            <li>
+                <span class="vk-step-num vk-tabular" aria-hidden="true">2</span>
+                <h3 class="vk-section-title mb-1">Hayvanınızı ekleyin</h3>
+                <p class="text-secondary mb-0">Tür, ırk, doğum tarihi ve kilosu. Aşıları hatırlatma olarak panelinize düşer.</p>
+            </li>
+            <li>
+                <span class="vk-step-num vk-tabular" aria-hidden="true">3</span>
+                <h3 class="vk-section-title mb-1">Saati seçin</h3>
+                <p class="text-secondary mb-0">Klinik, hizmet ve hekimin boş saatini seçin; hekim onaylayınca haber alırsınız.</p>
+            </li>
+        </ol>
+
+        <div class="vk-close">
+            <div>
+                <h2 class="vk-h2 mb-1">Yapay zekâ asistanınızla da çalışır.</h2>
+                <p class="mb-0">Kişisel MCP tokenınızla aşı takvimini sorgulayın ve randevu açın.</p>
             </div>
-            <div class="col-md-4">
-                <div class="small fw-semibold mb-2 vk-tabular" style="color: #CCFBF1;">ADIM 02</div>
-                <h3 class="fs-5 fw-semibold text-white mb-2">Hayvanını ekle</h3>
-                <p class="small mb-0" style="color: rgba(255,255,255,0.85);">Tür, ırk, doğum tarihi ve kilosunu kaydedin.</p>
-            </div>
-            <div class="col-md-4">
-                <div class="small fw-semibold mb-2 vk-tabular" style="color: #CCFBF1;">ADIM 03</div>
-                <h3 class="fs-5 fw-semibold text-white mb-2">Randevunu al</h3>
-                <p class="small mb-0" style="color: rgba(255,255,255,0.85);">Klinik, hekim ve saati seçip talebinizi gönderin.</p>
-            </div>
+            @if (randevuAlabilir && User.Identity?.IsAuthenticated == true)
+            {
+                <a class="btn btn-lg btn-light" asp-controller="Profil" asp-action="McpTokenlari">Token oluştur <i class="bi bi-arrow-right ms-1" aria-hidden="true"></i></a>
+            }
+            else if (randevuAlabilir)
+            {
+                <a class="btn btn-lg btn-light" asp-area="Identity" asp-page="/Account/Register">Ücretsiz hesap aç <i class="bi bi-arrow-right ms-1" aria-hidden="true"></i></a>
+            }
         </div>
     </div>
 </section>
 
 @section Scripts {
     <script src="~/js/klinik-filtre.js" asp-append-version="true"></script>
+    <script src="~/js/ana-pano.js" asp-append-version="true"></script>
 }

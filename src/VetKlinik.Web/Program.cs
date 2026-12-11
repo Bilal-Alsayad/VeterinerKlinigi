@@ -85,6 +85,7 @@ builder.Services.AddScoped<IYonetimOzetiService, YonetimOzetiService>();
 builder.Services.AddScoped<IEvcilHayvanService, EvcilHayvanService>();
 builder.Services.AddScoped<IMcpTokenService, McpTokenService>();
 builder.Services.AddScoped<IHerkeseAcikService, HerkeseAcikService>();
+builder.Services.AddScoped<IBosSaatPanosuService, BosSaatPanosuService>();
 
 // Fotoğraflar wwwroot/uploads/pets içine kaydedilir.
 builder.Services.AddSingleton<IFotografService>(sp =>

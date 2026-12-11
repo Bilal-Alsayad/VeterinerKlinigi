@@ -1,84 +1,87 @@
+@using VetKlinik.Web.Models.Entities
 @model PanelimVM
 @{
     ViewData["Title"] = "Panelim";
     var geciken = Model.AsiUyarilari.Count(u => u.Gecikmis);
+    var bekleyenTalep = Model.Yaklasan.Count(s => s.Randevu.Durum == RandevuDurumu.Bekliyor);
+    var uyariSinifi = geciken > 0 ? "is-alert" : Model.AsiUyarilari.Count > 0 ? "is-warn" : "";
 }
 
-<div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+<div class="vk-page-head">
     <div>
         <h1 class="vk-page-title">Merhaba, @Model.Ad</h1>
-        <p class="text-secondary mb-0 vk-tabular">@Model.Tarih.ToString("dd.MM.yyyy") · Güncel randevu ve aşı durumunuz</p>
+        <p class="vk-tabular">@Model.Tarih.ToString("d MMMM yyyy, dddd") · Randevu ve aşı durumunuz</p>
     </div>
-    <a class="btn btn-primary" asp-controller="Randevularim" asp-action="Al"><i class="bi bi-calendar-plus me-2"></i>Yeni Randevu Al</a>
 </div>
 
-<div class="card mb-4 overflow-hidden">
-    <div class="row g-0">
-        <div class="col-md-4 p-4 border-end">
-            <div class="text-uppercase fw-semibold text-secondary mb-1" style="font-size: 0.7rem; letter-spacing: 0.06em;">Hayvanlarım</div>
-            <div class="d-flex align-items-baseline justify-content-between">
-                <span class="fs-2 fw-bold vk-tabular">@Model.HayvanSayisi</span>
-                <span class="small text-secondary">@Model.HayvanAdlari</span>
-            </div>
-        </div>
-        <div class="col-md-4 p-4 border-end">
-            <div class="text-uppercase fw-semibold text-secondary mb-1" style="font-size: 0.7rem; letter-spacing: 0.06em;">Yaklaşan Randevular</div>
-            <div class="d-flex align-items-baseline justify-content-between">
-                <span class="fs-2 fw-bold vk-tabular">@Model.Yaklasan.Count</span>
-                <span class="small text-secondary vk-tabular">
-                    @(Model.Yaklasan.Count > 0 ? "En yakın: " + Model.Yaklasan[0].Randevu.Baslangic.ToString("dd.MM.yyyy") : "")
-                </span>
-            </div>
-        </div>
-        <div class="col-md-4 p-4" style="@(Model.AsiUyarilari.Count > 0 ? "background-color: #FEF2F2;" : "")">
-            <div class="text-uppercase fw-semibold mb-1 @(Model.AsiUyarilari.Count > 0 ? "text-danger" : "text-secondary")" style="font-size: 0.7rem; letter-spacing: 0.06em;">Aşı Uyarıları</div>
-            <div class="d-flex align-items-baseline justify-content-between">
-                <span class="fs-2 fw-bold vk-tabular @(Model.AsiUyarilari.Count > 0 ? "text-danger" : "")">@Model.AsiUyarilari.Count</span>
-                <span class="small @(geciken > 0 ? "text-danger fw-medium" : "text-secondary")">@(geciken > 0 ? $"{geciken} geciken aşı" : "")</span>
-            </div>
-        </div>
-    </div>
+<div class="vk-stats mb-4">
+    <a class="vk-stat" asp-controller="Hayvanlarim" asp-action="Index">
+        <div class="vk-stat-label"><i class="bi bi-heart" aria-hidden="true"></i>Hayvanlarım</div>
+        <div class="vk-stat-value">@Model.HayvanSayisi</div>
+        <div class="vk-stat-note text-truncate">@(string.IsNullOrEmpty(Model.HayvanAdlari) ? "Henüz hayvan eklenmedi" : Model.HayvanAdlari)</div>
+    </a>
+    <a class="vk-stat" asp-controller="Randevularim" asp-action="Index">
+        <div class="vk-stat-label"><i class="bi bi-hourglass-split" aria-hidden="true"></i>Bekleyen talepler</div>
+        <div class="vk-stat-value">@bekleyenTalep</div>
+        <div class="vk-stat-note">@(bekleyenTalep > 0 ? "Hekim onayı bekleniyor" : "Onay bekleyen talebiniz yok")</div>
+    </a>
+    <a class="vk-stat @uyariSinifi" href="#asi-uyarilari">
+        <div class="vk-stat-label"><i class="bi bi-shield-exclamation" aria-hidden="true"></i>Aşı uyarıları</div>
+        <div class="vk-stat-value">@Model.AsiUyarilari.Count</div>
+        <div class="vk-stat-note">@(geciken > 0 ? $"{geciken} aşı gecikti" : Model.AsiUyarilari.Count > 0 ? "7 gün içinde yapılmalı" : "Her şey yolunda")</div>
+    </a>
 </div>
 
 <div class="row g-4">
     <div class="col-lg-7">
-        <div class="card h-100">
+        <section class="card h-100" aria-labelledby="yaklasan-baslik">
             <div class="card-header d-flex align-items-center justify-content-between">
-                <h2 class="vk-section-title">Yaklaşan Randevular</h2>
-                <a class="small text-decoration-none fw-medium" asp-controller="Randevularim" asp-action="Index">Tümünü Gör</a>
+                <h2 id="yaklasan-baslik" class="vk-section-title">Yaklaşan randevular</h2>
+                <a class="small fw-semibold text-decoration-none" asp-controller="Randevularim" asp-action="Index">Tümünü gör</a>
             </div>
             @if (Model.Yaklasan.Count == 0)
             {
-                <div class="card-body text-secondary">Yaklaşan randevunuz yok.</div>
+                <div class="vk-empty">
+                    <span class="vk-empty-circle mb-3"><i class="bi bi-calendar-plus" aria-hidden="true"></i></span>
+                    <p class="fw-semibold text-body mb-1">Yaklaşan randevunuz yok.</p>
+                    <p class="small mb-3">Hekimlerin boş saatlerinden birini seçerek talep oluşturun.</p>
+                    <a class="btn btn-sm btn-outline-primary" asp-controller="Randevularim" asp-action="Al">Randevu al</a>
+                </div>
             }
             @foreach (var s in Model.Yaklasan.Take(5))
             {
                 <partial name="_UyeRandevuSatiri" model="s" />
             }
-        </div>
+        </section>
     </div>
 
     <div class="col-lg-5" id="asi-uyarilari">
-        <div class="card h-100">
-            <div class="card-header"><h2 class="vk-section-title">Aşı Uyarıları</h2></div>
+        <section class="card h-100" aria-labelledby="asi-baslik">
+            <div class="card-header"><h2 id="asi-baslik" class="vk-section-title">Aşı uyarıları</h2></div>
             @if (Model.AsiUyarilari.Count == 0)
             {
-                <div class="card-body text-secondary">Yaklaşan veya geciken aşı yok.</div>
+                <div class="vk-empty">
+                    <span class="vk-empty-circle mb-3"><i class="bi bi-shield-check" aria-hidden="true"></i></span>
+                    <p class="fw-semibold text-body mb-1">Yaklaşan veya geciken aşı yok.</p>
+                    <p class="small mb-0">Yeni bir aşı tarihi yaklaştığında burada görünür.</p>
+                </div>
             }
             @foreach (var u in Model.AsiUyarilari.OrderByDescending(u => u.Gecikmis).ThenBy(u => u.Tarih))
             {
-                <a class="vk-list-row d-flex align-items-center justify-content-between gap-2 text-decoration-none text-body"
-                   style="border-left: 4px solid @(u.Gecikmis ? "#DC2626" : "#F59E0B");"
+                <a class="vk-list-row d-flex align-items-center gap-3 text-decoration-none text-body"
                    asp-controller="Hayvanlarim" asp-action="Detay" asp-route-id="@u.EvcilHayvanId">
-                    <div>
+                    <span class="vk-alert-icon @(u.Gecikmis ? "is-late" : "is-soon")" aria-hidden="true">
+                        <i class="bi @(u.Gecikmis ? "bi-exclamation-lg" : "bi-clock")"></i>
+                    </span>
+                    <div class="flex-grow-1 min-w-0">
                         <div class="fw-semibold">@u.AsiAdi</div>
                         <div class="small text-secondary">@u.HayvanAd</div>
                     </div>
                     <span class="vk-badge @(u.Gecikmis ? "vk-badge-reddedildi" : "vk-badge-bekliyor") vk-tabular">
-                        @(u.Gecikmis ? "Gecikti: " : "7 gün içinde: ")@u.Tarih.ToString("dd.MM.yyyy")
+                        @(u.Gecikmis ? "Gecikti · " : "Yaklaşıyor · ")@u.Tarih.ToString("dd.MM.yyyy")
                     </span>
                 </a>
             }
-        </div>
+        </section>
     </div>
 </div>

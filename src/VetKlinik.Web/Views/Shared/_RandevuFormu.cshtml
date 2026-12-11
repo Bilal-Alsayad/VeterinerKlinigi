@@ -1,5 +1,5 @@
 @model RandevuFormVM
-@* Randevu formu (üye "Randevu Al" ve admin oluştur/düzenle). Klinik -> hizmet -> hayvan -> tarih -> boş saatler.
+@* Randevu formu (üye "Randevu al" ve admin oluştur/düzenle). Klinik -> hizmet -> hayvan -> tarih -> boş saatler.
    Hizmetler ve saatler AJAX ile /api uçlarından gelir (randevu-formu.js). Gönderim normal bir MVC POST'tur;
    sunucu RandevuService ile her şeyi yeniden doğrular. Düğmeler sadece kolaylık. *@
 @{
@@ -10,7 +10,7 @@
 <form id="randevu-formu" method="post" asp-controller="@Model.Controller" asp-action="@Model.Action" asp-route-id="@(yeni ? null : Model.Id)"
       data-api-hizmetler="@Url.Content("~/api/klinikler/__id__/hizmetler")"
       data-api-saatler="@Url.Content("~/api/hizmetler/__id__/uygun-hekimler")"
-      data-sec-hizmet="@Model.HizmetId" data-sec-vet="@Model.VeterinerId"
+      data-sec-hizmet="@Model.HizmetId" data-sec-vet="@Model.VeterinerId" data-sec-vet-ad="@Model.SeciliVeterinerAd"
       data-sec-saat="@(Model.Saat?.ToString("HH:mm"))">
 
     <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
@@ -19,7 +19,7 @@
         <div class="col-lg-8 d-flex flex-column gap-4">
 
             <section class="card">
-                <div class="card-header"><h2 class="vk-section-title">1. Klinik ve hizmet</h2></div>
+                <div class="card-header d-flex align-items-center gap-3"><span class="vk-step-circle" aria-hidden="true">1</span><h2 class="vk-section-title">Klinik ve hizmet</h2></div>
                 <div class="card-body d-flex flex-column gap-3">
                     <div>
                         <label asp-for="KlinikId" class="form-label vk-req"></label>
@@ -40,7 +40,7 @@
             </section>
 
             <section class="card">
-                <div class="card-header"><h2 class="vk-section-title">2. Evcil hayvan ve tarih</h2></div>
+                <div class="card-header d-flex align-items-center gap-3"><span class="vk-step-circle" aria-hidden="true">2</span><h2 class="vk-section-title">Evcil hayvan ve tarih</h2></div>
                 <div class="card-body">
                     <div class="row g-3">
                         <div class="col-sm-7">
@@ -64,7 +64,7 @@
             </section>
 
             <section class="card">
-                <div class="card-header"><h2 class="vk-section-title">3. Hekim ve saat</h2></div>
+                <div class="card-header d-flex align-items-center gap-3"><span class="vk-step-circle" aria-hidden="true">3</span><h2 class="vk-section-title">Hekim ve saat</h2></div>
                 <div class="card-body">
                     @if (!string.IsNullOrEmpty(Model.MevcutOzet))
                     {
@@ -81,15 +81,15 @@
         </div>
 
         <div class="col-lg-4">
-            <div class="card position-sticky" style="top: 88px;">
+            <div class="card position-sticky vk-sticky">
                 <div class="card-header"><h2 class="vk-section-title">Özet</h2></div>
                 <div class="card-body">
-                    <dl class="mb-3 small">
-                        <dt class="text-secondary">Hizmet</dt><dd id="ozet-hizmet" class="fw-medium">-</dd>
-                        <dt class="text-secondary">Hekim ve saat</dt><dd id="ozet-saat" class="fw-medium">-</dd>
-                        <dt class="text-secondary">Ücret</dt><dd id="ozet-ucret" class="fw-medium vk-tabular">-</dd>
+                    <dl class="vk-summary mb-4">
+                        <div><dt>Hizmet</dt><dd id="ozet-hizmet">-</dd></div>
+                        <div><dt>Hekim ve saat</dt><dd id="ozet-saat">-</dd></div>
+                        <div><dt>Ücret</dt><dd id="ozet-ucret" class="vk-tabular">-</dd></div>
                     </dl>
-                    <button type="submit" class="btn btn-primary w-100">@(yeni ? "Randevu talebi oluştur" : "Kaydet")</button>
+                    <button type="submit" class="btn btn-primary btn-lg w-100">@(yeni ? "Randevu talebi oluştur" : "Kaydet")</button>
                     <a class="btn btn-link text-secondary text-decoration-none w-100 mt-1" asp-controller="@Model.Controller" asp-action="@Model.GeriAction" asp-route-id="@(yeni ? null : Model.Id)">Vazgeç</a>
                     @if (yeni)
                     {

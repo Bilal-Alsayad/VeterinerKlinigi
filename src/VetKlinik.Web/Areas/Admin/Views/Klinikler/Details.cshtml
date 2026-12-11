@@ -4,7 +4,7 @@
     ViewData["Bolum"] = "Klinikler";
 }
 
-<div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+<div class="vk-page-head">
     <div>
         <h1 class="vk-page-title">
             @Model.Ad
@@ -55,7 +55,7 @@
 
             @if (Model.Tatiller.Count == 0)
             {
-                <div class="card-body text-secondary">Tatil günü yok.</div>
+                <div class="vk-empty">Tatil günü yok.</div>
             }
             else
             {
@@ -70,7 +70,7 @@
                                     <td class="text-end">
                                         <form method="post" asp-action="TatilSil" asp-route-id="@Model.Id">
                                             <input type="hidden" name="tatilId" value="@tatil.Id" />
-                                            <button type="submit" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash me-1"></i>Sil</button>
+                                            <button type="submit" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash me-1" aria-hidden="true"></i>Sil</button>
                                         </form>
                                     </td>
                                 </tr>
@@ -92,7 +92,7 @@
                         <input class="form-control" id="tatil-aciklama" name="Aciklama" maxlength="200" />
                     </div>
                     <div class="col-sm-3 d-grid">
-                        <button type="submit" class="btn btn-primary"><i class="bi bi-plus-lg me-1"></i>Ekle</button>
+                        <button type="submit" class="btn btn-primary"><i class="bi bi-plus-lg me-1" aria-hidden="true"></i>Ekle</button>
                     </div>
                 </form>
             </div>
