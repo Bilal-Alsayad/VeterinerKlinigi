@@ -22,21 +22,8 @@ if (string.IsNullOrWhiteSpace(baglantiDizesi))
 
 builder.Services.AddDbContext<AppDbContext>(options => options.UseNpgsql(baglantiDizesi));
 
-// AddDefaultIdentity rolleri içermez, bu yüzden AddRoles zorunlu.
-builder.Services.AddDefaultIdentity<ApplicationUser>(o =>
-{
-    o.SignIn.RequireConfirmedAccount = false;   // e-posta onayı yok
-    o.Password.RequiredLength = 3;              // yönetici şifresi "sau" için gerekli
-    o.Password.RequireDigit = false;
-    o.Password.RequireUppercase = false;
-    o.Password.RequireLowercase = false;
-    o.Password.RequireNonAlphanumeric = false;
-    o.Password.RequiredUniqueChars = 1;
-    o.User.RequireUniqueEmail = true;
-})
-.AddRoles<IdentityRole>()
-.AddErrorDescriber<TurkceIdentityHataAciklayici>()
-.AddEntityFrameworkStores<AppDbContext>();
+builder.Services.AddVetKlinikKimlik();
+builder.Services.AddHizSiniri();
 
 builder.Services.ConfigureApplicationCookie(o =>
 {
@@ -146,7 +133,7 @@ using (var scope = app.Services.CreateScope())
 {
     var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
     await db.Database.MigrateAsync();
-    await DbSeeder.SeedAsync(scope.ServiceProvider, app.Configuration);
+    await DbSeeder.SeedAsync(scope.ServiceProvider, app.Configuration, app.Environment);
 }
 
 if (!app.Environment.IsDevelopment())
@@ -173,6 +160,9 @@ app.UseStaticFiles();
 app.UseIdentitySayfaKisitlamasi();
 
 app.UseRouting();
+
+// Sınır, sayfadaki [EnableRateLimiting] ile seçilir; bu yüzden UseRouting'den sonra olmalı.
+app.UseRateLimiter();
 
 app.UseAuthentication();
 app.UseAuthorization();

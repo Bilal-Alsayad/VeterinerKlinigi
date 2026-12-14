@@ -5,6 +5,10 @@
 @{
     var yeni = Model.Id == 0;
     var bugun = DateTime.Today.ToString("yyyy-MM-dd");
+    // Üye en fazla 60 gün sonrasını seçebilir (kural serviste); yönetici için sınır yok.
+    var enGec = User.IsInRole(VetKlinik.Web.Models.Roller.Admin)
+        ? null
+        : DateTime.Today.AddDays(VetKlinik.Web.Services.RandevuKurallari.EnFazlaGun).ToString("yyyy-MM-dd");
 }
 
 <form id="randevu-formu" method="post" asp-controller="@Model.Controller" asp-action="@Model.Action" asp-route-id="@(yeni ? null : Model.Id)"
@@ -56,7 +60,7 @@
                         </div>
                         <div class="col-sm-5">
                             <label asp-for="Tarih" class="form-label vk-req"></label>
-                            <input asp-for="Tarih" type="date" min="@bugun" class="form-control" />
+                            <input asp-for="Tarih" type="date" min="@bugun" max="@enGec" class="form-control" />
                             <span asp-validation-for="Tarih" class="text-danger small"></span>
                         </div>
                     </div>

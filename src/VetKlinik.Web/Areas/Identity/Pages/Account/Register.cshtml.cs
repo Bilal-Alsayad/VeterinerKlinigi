@@ -3,12 +3,15 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
+using Microsoft.AspNetCore.RateLimiting;
+using VetKlinik.Web.Infrastructure;
 using VetKlinik.Web.Models;
 using VetKlinik.Web.Models.Entities;
 
 namespace VetKlinik.Web.Areas.Identity.Pages.Account;
 
 [AllowAnonymous]
+[EnableRateLimiting(HizSiniri.Kayit)]
 public class RegisterModel : PageModel
 {
     private readonly UserManager<ApplicationUser> _userManager;
@@ -39,7 +42,6 @@ public class RegisterModel : PageModel
         [EmailAddress(ErrorMessage = "Geçerli bir e-posta adresi girin.")]
         public string Email { get; set; } = "";
 
-        // Genel parola kuralı yönetici şifresi için gevşek; üyeler formda en az 6 karakter girmek zorunda.
         [Required(ErrorMessage = "Şifre zorunludur.")]
         [StringLength(100, MinimumLength = 6, ErrorMessage = "Şifre en az {2}, en fazla {1} karakter olmalıdır.")]
         [DataType(DataType.Password)]
@@ -81,9 +83,15 @@ public class RegisterModel : PageModel
         var sonuc = await _userManager.CreateAsync(kullanici, Input.Password);
         if (!sonuc.Succeeded)
         {
-            foreach (var hata in sonuc.Errors)
+            // "Bu e-posta kayıtlı" demiyoruz; aynı e-posta için gelen iki hata da tek genel mesaj olur.
+            var mesajlar = sonuc.Errors
+                .Select(h => h.Code is nameof(IdentityErrorDescriber.DuplicateEmail) or nameof(IdentityErrorDescriber.DuplicateUserName)
+                    ? "Bu bilgilerle kayıt oluşturulamadı. Daha önce kayıt olduysanız giriş yapın."
+                    : h.Description)
+                .Distinct();
+            foreach (var mesaj in mesajlar)
             {
-                ModelState.AddModelError(string.Empty, hata.Description);
+                ModelState.AddModelError(string.Empty, mesaj);
             }
 
             return Page();

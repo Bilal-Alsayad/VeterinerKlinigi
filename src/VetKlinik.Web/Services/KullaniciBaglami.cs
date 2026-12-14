@@ -43,7 +43,8 @@ public class KullaniciBaglamiSaglayici : IKullaniciBaglamiSaglayici
         int? veterinerId = null;
         if (kullanici.IsInRole(Roller.Veteriner))
         {
-            veterinerId = await _db.Veterinerler
+            // Hekim ya da kliniği pasifse hekim yetkisi verilmez.
+            veterinerId = await _db.CalisanHekimler()
                 .Where(v => v.UserId == userId)
                 .Select(v => (int?)v.Id)
                 .FirstOrDefaultAsync();

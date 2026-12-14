@@ -3,12 +3,15 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
+using Microsoft.AspNetCore.RateLimiting;
+using VetKlinik.Web.Infrastructure;
 using VetKlinik.Web.Models;
 using VetKlinik.Web.Models.Entities;
 
 namespace VetKlinik.Web.Areas.Identity.Pages.Account;
 
 [AllowAnonymous]
+[EnableRateLimiting(HizSiniri.Giris)]
 public class LoginModel : PageModel
 {
     private readonly SignInManager<ApplicationUser> _signInManager;
@@ -58,7 +61,7 @@ public class LoginModel : PageModel
             return Page();
         }
 
-        var sonuc = await _signInManager.PasswordSignInAsync(Input.Email, Input.Password, Input.RememberMe, lockoutOnFailure: false);
+        var sonuc = await _signInManager.PasswordSignInAsync(Input.Email, Input.Password, Input.RememberMe, lockoutOnFailure: true);
         if (sonuc.Succeeded)
         {
             // Belirli bir sayfadan gelinmediyse herkes kendi paneline gider.
@@ -73,7 +76,10 @@ public class LoginModel : PageModel
             return LocalRedirect(returnUrl);
         }
 
-        ModelState.AddModelError(string.Empty, "E-posta veya şifre hatalı.");
+        // Kilitli, pasif ve var olmayan hesap için aynı mesaj: hangi e-postanın kayıtlı olduğu anlaşılmasın.
+        ModelState.AddModelError(string.Empty,
+            $"E-posta veya şifre hatalı. Art arda {KimlikKurulumu.EnFazlaHataliGiris} hatalı denemede hesap " +
+            $"{KimlikKurulumu.KilitDakikasi} dakika kilitlenir.");
         return Page();
     }
 

@@ -32,6 +32,9 @@ public interface IEvcilHayvanService
 
 public class EvcilHayvanService : IEvcilHayvanService
 {
+    private const int EnFazlaAktifHayvan = 20;
+    private const int EnFazlaToplamHayvan = 50;
+
     private readonly AppDbContext _db;
     private readonly ISaat _saat;
     private readonly IFotografService _fotograf;
@@ -136,6 +139,19 @@ public class EvcilHayvanService : IEvcilHayvanService
         if (ctx.IsAdmin || ctx.VeterinerId is not null)
         {
             return IslemSonucu<int>.Hata(HataTuru.Yasak, "Evcil hayvanı sadece üyeler ekleyebilir.");
+        }
+
+        // Pasif kayıtlar da sayılır: fotoğrafları diskte kaldığı için ekle-sil ile disk doldurulamasın.
+        var hayvanlari = _db.EvcilHayvanlar.Where(h => h.SahipId == ctx.UserId);
+        if (await hayvanlari.CountAsync(h => h.IsActive) >= EnFazlaAktifHayvan)
+        {
+            return IslemSonucu<int>.Hata(HataTuru.Gecersiz, $"Hesabınıza en fazla {EnFazlaAktifHayvan} evcil hayvan ekleyebilirsiniz.");
+        }
+
+        if (await hayvanlari.CountAsync() >= EnFazlaToplamHayvan)
+        {
+            return IslemSonucu<int>.Hata(HataTuru.Gecersiz,
+                $"Pasif kayıtlarla birlikte en fazla {EnFazlaToplamHayvan} evcil hayvan kaydınız olabilir.");
         }
 
         var hata = await DogrulaAsync(girdi);

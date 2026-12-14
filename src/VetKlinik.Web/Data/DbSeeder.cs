@@ -8,11 +8,10 @@ namespace VetKlinik.Web.Data;
 // Uygulama açılırken Migrate() sonrası çalışır. Tekrar çalıştırılınca aynı kayıtları ikinci kez eklemez.
 public static class DbSeeder
 {
-    private const string AdminSifresi = "sau";
     private const string VeterinerSifresi = "vet123";
     private const string UyeSifresi = "uye123";
 
-    public static async Task SeedAsync(IServiceProvider services, IConfiguration config)
+    public static async Task SeedAsync(IServiceProvider services, IConfiguration config, IHostEnvironment ortam)
     {
         var db = services.GetRequiredService<AppDbContext>();
         var roleManager = services.GetRequiredService<RoleManager<IdentityRole>>();
@@ -26,7 +25,14 @@ public static class DbSeeder
             throw new InvalidOperationException("appsettings.json içinde Seed:AdminEmail tanımlanmalı.");
         }
 
-        await KullaniciOlusturAsync(userManager, adminEposta, "Sistem", "Yöneticisi", AdminSifresi, Roller.Admin);
+        var logger = services.GetRequiredService<ILoggerFactory>().CreateLogger(typeof(DbSeeder));
+        await YoneticiyiHazirlaAsync(db, userManager, adminEposta, logger);
+
+        // Demo hesapların şifreleri kaynak kodda: sadece Development'ta veya Seed:Demo=true ise yüklenir.
+        if (!ortam.IsDevelopment() && !config.GetValue<bool>("Seed:Demo"))
+        {
+            return;
+        }
 
         // Demo veri sadece veritabanı boşken yüklenir ve tek işlem içinde kaydedilir.
         if (await db.Klinikler.AnyAsync())
@@ -49,6 +55,41 @@ public static class DbSeeder
             }
 
             HataKontrolu(await roleManager.CreateAsync(new IdentityRole(rol)), $"'{rol}' rolü oluşturulamadı");
+        }
+    }
+
+    // Yönetici hesabı şifresiz oluşturulur. Şifre sadece veritabanından belirlenir: Data/Sql/admin-sifresi.sql
+    private static async Task YoneticiyiHazirlaAsync(
+        AppDbContext db, UserManager<ApplicationUser> userManager, string eposta, ILogger logger)
+    {
+        var admin = await userManager.FindByEmailAsync(eposta);
+        if (admin is null)
+        {
+            admin = new ApplicationUser
+            {
+                UserName = eposta,
+                Email = eposta,
+                EmailConfirmed = true,
+                Ad = "Sistem",
+                Soyad = "Yöneticisi"
+            };
+
+            await using var islem = await db.Database.BeginTransactionAsync();
+            HataKontrolu(await userManager.CreateAsync(admin), $"'{eposta}' kullanıcısı oluşturulamadı");
+            HataKontrolu(await userManager.AddToRoleAsync(admin, Roller.Admin), $"'{eposta}' kullanıcısına '{Roller.Admin}' rolü verilemedi");
+            await islem.CommitAsync();
+        }
+        else if (!await userManager.IsInRoleAsync(admin, Roller.Admin))
+        {
+            // Bu adresle başkası kayıt olmuş olabilir; var olan hesaba yönetici yetkisi verilmez.
+            throw new InvalidOperationException(
+                $"Seed:AdminEmail ('{eposta}') yönetici olmayan bir hesaba ait. Başka bir adres yazın veya o hesabı veritabanından düzeltin.");
+        }
+
+        if (admin.PasswordHash is null)
+        {
+            logger.LogWarning("Yönetici hesabının ({Eposta}) şifresi yok, giriş yapılamaz. " +
+                              "Şifreyi veritabanında Data/Sql/admin-sifresi.sql ile belirleyin.", eposta);
         }
     }
 

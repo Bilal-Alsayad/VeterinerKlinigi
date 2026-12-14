@@ -29,6 +29,7 @@ public class McpTokenService : IMcpTokenService
 {
     public const string Onekimi = "vk_";
     private const int OnekUzunlugu = 8;
+    private const int EnFazlaAktifToken = 10;
 
     private readonly AppDbContext _db;
     private readonly ISaat _saat;
@@ -53,6 +54,12 @@ public class McpTokenService : IMcpTokenService
         if (ad.Length > 50)
         {
             return IslemSonucu<YeniMcpToken>.Hata(HataTuru.Gecersiz, "Token adı en fazla 50 karakter olabilir.");
+        }
+
+        if (await _db.McpTokenleri.CountAsync(t => t.UserId == userId && !t.IptalEdildi) >= EnFazlaAktifToken)
+        {
+            return IslemSonucu<YeniMcpToken>.Hata(HataTuru.Gecersiz,
+                $"Aynı anda en fazla {EnFazlaAktifToken} aktif tokeniniz olabilir. Önce kullanmadığınız bir tokeni iptal edin.");
         }
 
         // 32 rastgele byte, Base64Url ile yazılır.

@@ -97,6 +97,22 @@ public class RandevuService : IRandevuService
             return IslemSonucu<KontrolBilgisi>.Hata(HataTuru.Gecersiz, "Randevu zamanı gelecekte olmalıdır.");
         }
 
+        // Üye çok ileri bir tarihi ve çok sayıda saati tutamaz; yönetici için sınır yok.
+        if (!ctx.IsAdmin)
+        {
+            if (RandevuKurallari.CokIleriMi(DateOnly.FromDateTime(baslangic), _saat.Simdi))
+            {
+                return IslemSonucu<KontrolBilgisi>.Hata(HataTuru.Gecersiz, RandevuKurallari.CokIleriMesaji);
+            }
+
+            if (haricRandevuId == null && await AcikRandevuSayisiAsync(hayvan.SahipId) >= RandevuKurallari.EnFazlaAcikRandevu)
+            {
+                return IslemSonucu<KontrolBilgisi>.Hata(HataTuru.Gecersiz,
+                    $"Aynı anda en fazla {RandevuKurallari.EnFazlaAcikRandevu} açık randevunuz olabilir. " +
+                    "Yeni randevu için mevcut bir randevunun tamamlanmasını bekleyin veya birini iptal edin.");
+            }
+        }
+
         var sure = sureDakika ?? hizmet.SureDakika;
         var bitis = baslangic.AddMinutes(sure);
         var tarih = DateOnly.FromDateTime(baslangic);
@@ -130,6 +146,15 @@ public class RandevuService : IRandevuService
         }
 
         return IslemSonucu<KontrolBilgisi>.Basari(new KontrolBilgisi(hayvan, hizmet, veteriner, sure));
+    }
+
+    // Üyenin henüz başlamamış Bekliyor/Onaylandi randevuları.
+    private Task<int> AcikRandevuSayisiAsync(string sahipId)
+    {
+        var simdi = YerelSaat(_saat.Simdi);
+        return _db.Randevular.CountAsync(r => r.EvcilHayvan.SahipId == sahipId
+            && (r.Durum == RandevuDurumu.Bekliyor || r.Durum == RandevuDurumu.Onaylandi)
+            && r.Baslangic > simdi);
     }
 
     // Adım 9-11: onaylama sırasında da aynen tekrar çalıştırılır.
@@ -533,6 +558,11 @@ public class RandevuService : IRandevuService
             return IslemSonucu<UygunSaatSonucu>.Hata(HataTuru.Gecersiz, "Geçmiş bir tarih için randevu alınamaz.");
         }
 
+        if (ctx?.IsAdmin != true && RandevuKurallari.CokIleriMi(tarih, _saat.Simdi))
+        {
+            return IslemSonucu<UygunSaatSonucu>.Hata(HataTuru.Gecersiz, RandevuKurallari.CokIleriMesaji);
+        }
+
         // 2. Hayvan seçildiyse sahiplik ve tür-uzmanlık kuralı
         int? gerekliUzmanlikId = null;
         if (evcilHayvanId is int hayvanId)
@@ -717,6 +747,15 @@ public class RandevuService : IRandevuService
 // Veritabanına dokunmayan kural metotları. Hem KontrolEtAsync hem uygun saat listesi aynı metotları kullanır.
 internal static class RandevuKurallari
 {
+    // Üye için sınırlar: en fazla 60 gün sonrası ve aynı anda 5 açık randevu.
+    public const int EnFazlaGun = 60;
+    public const int EnFazlaAcikRandevu = 5;
+
+    public static readonly string CokIleriMesaji = $"Randevu en fazla {EnFazlaGun} gün sonrası için alınabilir.";
+
+    public static bool CokIleriMi(DateOnly tarih, DateTime simdi) =>
+        tarih > DateOnly.FromDateTime(simdi).AddDays(EnFazlaGun);
+
     // E11: iptal için randevuya 24 saatten FAZLA kalmış olmalı (tam 24 saat kalmışsa iptal edilemez).
     public static bool IptalSuresiYeterli(DateTime baslangic, DateTime simdi) =>
         baslangic - simdi > TimeSpan.FromHours(24);

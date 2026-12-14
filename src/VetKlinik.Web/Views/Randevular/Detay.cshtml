@@ -7,6 +7,8 @@
     ViewData["Title"] = "Randevu detayı";
     ViewData["Bolum"] = "Randevular";
     string? islemYapan = ViewBag.IslemYapan;
+    // Reddedilen veya iptal edilen randevu hekime hayvanın sayfasını açmaz; bağlantı 404 vermesin.
+    var hayvanAcik = admin || r.Durum is not (RandevuDurumu.Reddedildi or RandevuDurumu.Iptal);
 }
 
 <div class="d-flex flex-wrap gap-2 justify-content-between align-items-center mb-3">
@@ -34,7 +36,17 @@
                     <dt class="col-sm-4 text-secondary fw-normal">Klinik</dt><dd class="col-sm-8">@r.Hizmet.Klinik.Ad</dd>
                     <dt class="col-sm-4 text-secondary fw-normal">Hekim</dt><dd class="col-sm-8">@r.Veteriner.User.Ad @r.Veteriner.User.Soyad</dd>
                     <dt class="col-sm-4 text-secondary fw-normal">Hayvan</dt>
-                    <dd class="col-sm-8"><a asp-controller="Hayvanlar" asp-action="Detay" asp-route-id="@r.EvcilHayvanId">@r.EvcilHayvan.Ad</a> (@r.EvcilHayvan.Tur.Ad)</dd>
+                    <dd class="col-sm-8">
+                        @if (hayvanAcik)
+                        {
+                            <a asp-controller="Hayvanlar" asp-action="Detay" asp-route-id="@r.EvcilHayvanId">@r.EvcilHayvan.Ad</a>
+                        }
+                        else
+                        {
+                            @r.EvcilHayvan.Ad
+                        }
+                        (@r.EvcilHayvan.Tur.Ad)
+                    </dd>
                     <dt class="col-sm-4 text-secondary fw-normal">Sahibi</dt><dd class="col-sm-8">@r.EvcilHayvan.Sahip.Ad @r.EvcilHayvan.Sahip.Soyad</dd>
                     <dt class="col-sm-4 text-secondary fw-normal">Ücret</dt><dd class="col-sm-8 vk-tabular">@r.Ucret.ToString("C2")</dd>
                     <dt class="col-sm-4 text-secondary fw-normal">Oluşturulma</dt><dd class="col-sm-8 vk-tabular">@r.OlusturmaTarihi.ToLocalTime().ToString("dd.MM.yyyy HH:mm")</dd>
