@@ -8,6 +8,8 @@ namespace VetKlinik.Web.Data;
 // Uygulama açılırken Migrate() sonrası çalışır. Tekrar çalıştırılınca aynı kayıtları ikinci kez eklemez.
 public static class DbSeeder
 {
+    // Ödevde istenen yönetici şifresi. Sadece ilk şifredir; sonradan Data/Sql/admin-sifresi.sql ile değiştirilir.
+    private const string YoneticiIlkSifresi = "sau";
     private const string VeterinerSifresi = "vet123";
     private const string UyeSifresi = "uye123";
 
@@ -25,11 +27,13 @@ public static class DbSeeder
             throw new InvalidOperationException("appsettings.json içinde Seed:AdminEmail tanımlanmalı.");
         }
 
-        var logger = services.GetRequiredService<ILoggerFactory>().CreateLogger(typeof(DbSeeder));
-        await YoneticiyiHazirlaAsync(db, userManager, adminEposta, logger);
+        // Kaynak kodda yazan şifreler (yönetici ilk şifresi ve demo hesaplar) sadece Development'ta veya Seed:Demo=true ise kullanılır.
+        var demoOrtami = ortam.IsDevelopment() || config.GetValue<bool>("Seed:Demo");
 
-        // Demo hesapların şifreleri kaynak kodda: sadece Development'ta veya Seed:Demo=true ise yüklenir.
-        if (!ortam.IsDevelopment() && !config.GetValue<bool>("Seed:Demo"))
+        var logger = services.GetRequiredService<ILoggerFactory>().CreateLogger(typeof(DbSeeder));
+        await YoneticiyiHazirlaAsync(db, userManager, adminEposta, demoOrtami, logger);
+
+        if (!demoOrtami)
         {
             return;
         }
@@ -58,9 +62,10 @@ public static class DbSeeder
         }
     }
 
-    // Yönetici hesabı şifresiz oluşturulur. Şifre sadece veritabanından belirlenir: Data/Sql/admin-sifresi.sql
+    // Yönetici hesabı şifresiz oluşturulur, demo ortamında ilk şifresi verilir.
+    // Veritabanında şifre varsa dokunulmaz; değiştirmek için: Data/Sql/admin-sifresi.sql
     private static async Task YoneticiyiHazirlaAsync(
-        AppDbContext db, UserManager<ApplicationUser> userManager, string eposta, ILogger logger)
+        AppDbContext db, UserManager<ApplicationUser> userManager, string eposta, bool ilkSifreyiVer, ILogger logger)
     {
         var admin = await userManager.FindByEmailAsync(eposta);
         if (admin is null)
@@ -84,6 +89,13 @@ public static class DbSeeder
             // Bu adresle başkası kayıt olmuş olabilir; var olan hesaba yönetici yetkisi verilmez.
             throw new InvalidOperationException(
                 $"Seed:AdminEmail ('{eposta}') yönetici olmayan bir hesaba ait. Başka bir adres yazın veya o hesabı veritabanından düzeltin.");
+        }
+
+        if (admin.PasswordHash is null && ilkSifreyiVer)
+        {
+            // "sau" 6 karakter kuralına uymadığı için CreateAsync(kullanıcı, şifre) yerine özeti doğrudan yazılır.
+            admin.PasswordHash = userManager.PasswordHasher.HashPassword(admin, YoneticiIlkSifresi);
+            HataKontrolu(await userManager.UpdateAsync(admin), $"'{eposta}' kullanıcısına ilk şifre verilemedi");
         }
 
         if (admin.PasswordHash is null)

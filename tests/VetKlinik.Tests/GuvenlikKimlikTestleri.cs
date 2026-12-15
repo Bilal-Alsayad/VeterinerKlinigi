@@ -36,23 +36,39 @@ public sealed class GuvenlikKimlikTestleri : IDisposable
         Assert.False((await _o.Girisler.CheckPasswordSignInAsync(admin, "sau", false)).Succeeded);
     }
 
-    [Fact]
-    public async Task Seed_Development_YoneticiYineSifresizOlusur()
+    [Theory]
+    [InlineData("Development", null)]
+    [InlineData("Production", "true")]
+    public async Task Seed_DemoOrtami_YoneticininIlkSifresiSau(string ortam, string? demo)
     {
-        await _o.SeedAsync("Development");
+        await _o.SeedAsync(ortam, demo);
 
-        Assert.Null((await _o.Kullanicilar.FindByEmailAsync(KimlikOrtami.AdminEposta))!.PasswordHash);
+        var admin = (await _o.Kullanicilar.FindByEmailAsync(KimlikOrtami.AdminEposta))!;
+        Assert.True((await _o.Girisler.CheckPasswordSignInAsync(admin, "sau", false)).Succeeded);
     }
 
     [Fact]
-    public async Task Seed_VeritabanindakiYoneticiSifresiniDegistirmez()
+    public async Task Seed_Development_OncedenSifresizOlusanYoneticiyeDeIlkSifreVerilir()
     {
         await _o.SeedAsync("Production");
+
+        await _o.SeedAsync("Development");
+
+        var admin = (await _o.Kullanicilar.FindByEmailAsync(KimlikOrtami.AdminEposta))!;
+        Assert.True(await _o.Kullanicilar.CheckPasswordAsync(admin, "sau"));
+    }
+
+    [Theory]
+    [InlineData("Production")]
+    [InlineData("Development")]
+    public async Task Seed_VeritabanindakiYoneticiSifresiniDegistirmez(string ortam)
+    {
+        await _o.SeedAsync(ortam);
         var admin = (await _o.Kullanicilar.FindByEmailAsync(KimlikOrtami.AdminEposta))!;
         admin.PasswordHash = new PasswordHasher<ApplicationUser>().HashPassword(admin, "veritabanindaki-sifre");
         await _o.Db.SaveChangesAsync();
 
-        await _o.SeedAsync("Production");
+        await _o.SeedAsync(ortam);
 
         Assert.True(await _o.Kullanicilar.CheckPasswordAsync(admin, "veritabanindaki-sifre"));
     }
