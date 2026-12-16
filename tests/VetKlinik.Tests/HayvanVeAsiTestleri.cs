@@ -364,4 +364,26 @@ public class HayvanVeAsiTestleri : IDisposable
         Assert.Empty(takvim.Geciken);
         Assert.True(Assert.Single(takvim.Yaklasan).YediGunIcinde);
     }
+
+    // ---------- Hayvan kartlarındaki aşı uyarısı ----------
+
+    [Fact]
+    public void AsiUyarisi_HayvanBasina_GecikenYaklasandanOnemli()
+    {
+        var uyarilar = new[]
+        {
+            new AsiUyarisi(1, "Karabaş", "Karma aşı", new DateOnly(2030, 1, 5), Gecikmis: false),
+            new AsiUyarisi(1, "Karabaş", "Kuduz aşısı", new DateOnly(2029, 11, 1), Gecikmis: true),
+            new AsiUyarisi(2, "Pamuk", "Parazit", new DateOnly(2030, 1, 8), Gecikmis: false),
+            new AsiUyarisi(2, "Pamuk", "Karma aşı", new DateOnly(2030, 1, 6), Gecikmis: false)
+        };
+
+        var ozet = AsiUyariOzeti.HayvanBasina(uyarilar);
+
+        Assert.Equal(2, ozet.Count);
+        Assert.Equal("Kuduz aşısı", ozet[1].EnOnemli.AsiAdi);
+        Assert.Equal(2, ozet[1].Sayi);
+        Assert.Equal("Karma aşı", ozet[2].EnOnemli.AsiAdi);   // ikisi de yaklaşıyor: tarihi en yakın olan
+        Assert.False(ozet.ContainsKey(3));
+    }
 }

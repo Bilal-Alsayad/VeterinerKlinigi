@@ -263,6 +263,12 @@ public class RandevuService : IRandevuService
                 return IslemSonucu<Randevu>.Hata(HataTuru.Gecersiz, "Sadece bekleyen randevular onaylanabilir.");
             }
 
+            // Saati geçen talep onaylanamaz; reddedilerek veya iptal edilerek kapatılır.
+            if (!OnaylanabilirMi(randevu))
+            {
+                return IslemSonucu<Randevu>.Hata(HataTuru.Gecersiz, "Saati geçmiş randevu onaylanamaz.");
+            }
+
             // Onaydan önce 9-11. kontroller kendisi hariç tekrar yapılır.
             var veteriner = await _db.Veterinerler.Include(v => v.Musaitlikler).FirstAsync(v => v.Id == randevu.VeterinerId);
             var zaman = await ZamanVeCakismaKontroluAsync(
@@ -489,6 +495,9 @@ public class RandevuService : IRandevuService
         return randevu.EvcilHayvan.SahipId == ctx.UserId && RandevuKurallari.IptalSuresiYeterli(randevu.Baslangic, _saat.Simdi);
     }
 
+    public bool OnaylanabilirMi(Randevu randevu) =>
+        randevu.Durum == RandevuDurumu.Bekliyor && randevu.Baslangic > _saat.Simdi;
+
     public bool TamamlanabilirMi(Randevu randevu) =>
         randevu.Durum == RandevuDurumu.Onaylandi && _saat.Simdi >= randevu.Baslangic;
 
@@ -627,6 +636,7 @@ public class RandevuService : IRandevuService
         {
             var hekimRandevulari = randevular.Where(r => r.VeterinerId == hekim.Id).ToList();
             var saatler = new SortedSet<TimeOnly>();
+            var doluSaatler = new SortedSet<TimeOnly>();
 
             foreach (var blok in hekim.Musaitlikler.Where(m => m.Gun == tarih.DayOfWeek))
             {
@@ -635,27 +645,32 @@ public class RandevuService : IRandevuService
                     var baslangic = tarih.ToDateTime(slot);
                     var bitis = baslangic.AddMinutes(hizmet.SureDakika);
 
-                    // KontrolAsync ile aynı kural metotları kullanılır; dönen her saat kontrolden geçer.
-                    var uygun = baslangic > _saat.Simdi
-                                && RandevuKurallari.KlinikSaatHatasi(gunSaatleri, baslangic, bitis) == null
-                                && RandevuKurallari.MusaitlikHatasi(hekim.Musaitlikler, baslangic, bitis) == null
-                                && RandevuKurallari.CakisaniBul(hekimRandevulari, baslangic, bitis) == null
-                                && RandevuKurallari.CakisaniBul(hayvanRandevulari, baslangic, bitis) == null;
-                    if (uygun)
+                    // KontrolAsync ile aynı kural metotları kullanılır; dönen her boş saat kontrolden geçer.
+                    // Geçmiş saatler ve hekimin/kliniğin çalışmadığı saatler hiç listelenmez.
+                    var calismaSaatinde = baslangic > _saat.Simdi
+                                          && RandevuKurallari.KlinikSaatHatasi(gunSaatleri, baslangic, bitis) == null
+                                          && RandevuKurallari.MusaitlikHatasi(hekim.Musaitlikler, baslangic, bitis) == null;
+                    if (!calismaSaatinde)
                     {
-                        saatler.Add(slot);
+                        continue;
                     }
+
+                    // Çalışma saatinde ama hekimin veya hayvanın başka randevusuyla çakışıyorsa "dolu" listesine girer.
+                    var dolu = RandevuKurallari.CakisaniBul(hekimRandevulari, baslangic, bitis) != null
+                               || RandevuKurallari.CakisaniBul(hayvanRandevulari, baslangic, bitis) != null;
+                    (dolu ? doluSaatler : saatler).Add(slot);
                 }
             }
 
-            if (saatler.Count > 0)
+            if (saatler.Count > 0 || doluSaatler.Count > 0)
             {
                 sonuc.Add(new UygunHekim(
                     hekim.Id,
                     $"{hekim.User.Ad} {hekim.User.Soyad}",
                     hekim.Unvan,
                     hekim.Uzmanliklar.Select(u => u.Ad).OrderBy(ad => ad).ToList(),
-                    saatler.Select(s => s.ToString("HH:mm", CultureInfo.InvariantCulture)).ToList()));
+                    SaatMetinleri(saatler),
+                    SaatMetinleri(doluSaatler)));
             }
         }
 
@@ -664,10 +679,15 @@ public class RandevuService : IRandevuService
             return Bos("Bu tarihte uygun hekim yok.");
         }
 
-        return IslemSonucu<UygunSaatSonucu>.Basari(new UygunSaatSonucu(null, sonuc.OrderBy(h => h.AdSoyad).ToList()));
+        var tumuDolu = sonuc.All(h => h.Saatler.Count == 0);
+        var mesaj = tumuDolu ? "Bu tarihte boş saat kalmadı." : null;
+        return IslemSonucu<UygunSaatSonucu>.Basari(new UygunSaatSonucu(mesaj, sonuc.OrderBy(h => h.AdSoyad).ToList()), mesaj);
 
         static IslemSonucu<UygunSaatSonucu> Bos(string mesaj) =>
             IslemSonucu<UygunSaatSonucu>.Basari(new UygunSaatSonucu(mesaj, []), mesaj);
+
+        static List<string> SaatMetinleri(SortedSet<TimeOnly> saatler) =>
+            saatler.Select(s => s.ToString("HH:mm", CultureInfo.InvariantCulture)).ToList();
     }
 
     // ------------------------------------------------------------------

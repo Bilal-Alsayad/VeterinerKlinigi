@@ -23,7 +23,7 @@
     var ilkVet = String($form.data("sec-vet") || "");
     var ilkSaat = String($form.data("sec-saat") || "");
     var ilkYukleme = true;
-    // Ana sayfadaki panodan gelen hekim+saat, hayvan seçilip saatler ilk kez yüklenene kadar bekletilir.
+    // Bağlantıda veya hatalı gönderimden sonra gelen hekim+saat, hayvan seçilip saatler ilk kez yüklenene kadar bekletilir.
     var ilkVetAd = String($form.data("sec-vet-ad") || "");
     var bekleyenSecim = ilkVet && ilkSaat ? { vet: ilkVet, saat: ilkSaat, ad: ilkVetAd } : null;
     var hizmetler = {};
@@ -157,24 +157,38 @@
                     return;
                 }
 
+                if (sonuc.mesaj) {
+                    mesaj($saatAlani, sonuc.mesaj, "text-secondary small mb-2");
+                }
+
                 $.each(sonuc.hekimler, function (_, hekim) {
                     var adi = (hekim.unvan ? hekim.unvan + " " : "") + hekim.adSoyad;
                     var $kart = $("<div class='border rounded-3 p-3 mb-3'>")
                         .append($("<div class='fw-semibold'>").text(adi))
                         .append($("<div class='vk-helper-text mb-2'>").text(hekim.uzmanliklar.join(", ") || "Genel hekim"));
                     var $saatler = $("<div class='d-flex flex-wrap gap-2'>");
-                    $.each(hekim.saatler, function (_, saat) {
-                        $("<button type='button' class='vk-slot-pill'>").text(saat)
-                            .attr({ "data-vet": hekim.veterinerId, "data-saat": saat, "data-ad": adi })
-                            .appendTo($saatler);
+
+                    // Boş ve dolu saatler tek listede, saat sırasıyla. Dolu saat kırmızı ve seçilemez.
+                    var hepsi = $.map(hekim.saatler, function (s) { return { saat: s, dolu: false }; })
+                        .concat($.map(hekim.doluSaatler || [], function (s) { return { saat: s, dolu: true }; }))
+                        .sort(function (a, b) { return a.saat < b.saat ? -1 : a.saat > b.saat ? 1 : 0; });
+                    $.each(hepsi, function (_, s) {
+                        var $cip = $("<button type='button' class='vk-slot-pill'>").text(s.saat);
+                        if (s.dolu) {
+                            $cip.addClass("is-dolu").prop("disabled", true)
+                                .attr({ title: "Bu saat dolu", "aria-label": s.saat + ", dolu" });
+                        } else {
+                            $cip.attr({ "data-vet": hekim.veterinerId, "data-saat": s.saat, "data-ad": adi });
+                        }
+                        $cip.appendTo($saatler);
                     });
                     $saatAlani.append($kart.append($saatler));
                 });
 
-                // Daha önce seçilmiş saat hâlâ listedeyse yeniden işaretle.
+                // Daha önce seçilmiş saat hâlâ boşsa yeniden işaretle.
                 var seciliVet = bekleyenSecim ? bekleyenSecim.vet : $vetId.val();
                 var seciliSaat = bekleyenSecim ? bekleyenSecim.saat : $saat.val();
-                var $eski = $saatAlani.find(".vk-slot-pill").filter(function () {
+                var $eski = $saatAlani.find(".vk-slot-pill:not(:disabled)").filter(function () {
                     return String($(this).data("vet")) === String(seciliVet) && String($(this).data("saat")) === String(seciliSaat);
                 });
                 if ($eski.length) {
@@ -203,7 +217,7 @@
         saatleriYukle();
     });
 
-    $saatAlani.on("click", ".vk-slot-pill", function () {
+    $saatAlani.on("click", ".vk-slot-pill:not(:disabled)", function () {
         $saatAlani.find(".vk-slot-pill").removeClass("selected");
         $(this).addClass("selected");
         $vetId.val($(this).data("vet"));

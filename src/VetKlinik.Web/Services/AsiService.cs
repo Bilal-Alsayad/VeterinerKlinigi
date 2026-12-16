@@ -28,6 +28,19 @@ public record AsiListeOgesi(int Id, int EvcilHayvanId, string HayvanAd, string S
 // Üyenin hayvanları için uyarı: Gecikmis = kırmızı, değilse 7 gün içinde (sarı).
 public record AsiUyarisi(int EvcilHayvanId, string HayvanAd, string AsiAdi, DateOnly Tarih, bool Gecikmis);
 
+// Hayvan kartında gösterilecek uyarı: geciken aşı varsa o, yoksa tarihi en yakın olan. Sayi: hayvanın toplam uyarısı.
+public record HayvanAsiUyarisi(AsiUyarisi EnOnemli, int Sayi);
+
+public static class AsiUyariOzeti
+{
+    public static Dictionary<int, HayvanAsiUyarisi> HayvanBasina(IEnumerable<AsiUyarisi> uyarilar) =>
+        uyarilar
+            .GroupBy(u => u.EvcilHayvanId)
+            .ToDictionary(
+                g => g.Key,
+                g => new HayvanAsiUyarisi(g.OrderByDescending(u => u.Gecikmis).ThenBy(u => u.Tarih).First(), g.Count()));
+}
+
 public interface IAsiService
 {
     Task<IslemSonucu<AsiTakvimi>> TakvimGetirAsync(int evcilHayvanId, KullaniciBaglami ctx);

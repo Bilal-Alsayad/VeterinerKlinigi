@@ -14,6 +14,9 @@
             <input type="hidden" name="donus" value="@donus" />
             <button type="submit" class="btn btn-sm btn-primary"><i class="bi bi-check-lg me-1" aria-hidden="true"></i>Onayla</button>
         </form>
+    }
+    @if (Model.Reddedilebilir)
+    {
         <button type="button" class="btn btn-sm btn-outline-danger" data-bs-toggle="modal" data-bs-target="#reddetModal"
                 data-id="@r.Id" data-ozet="@r.EvcilHayvan.Ad · @r.Hizmet.Ad · @r.Baslangic.ToString("dd.MM.yyyy HH:mm")">
             <i class="bi bi-x-lg me-1" aria-hidden="true"></i>Reddet

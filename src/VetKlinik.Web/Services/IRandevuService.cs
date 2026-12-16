@@ -18,9 +18,11 @@ public record UygunHekim(
     string AdSoyad,
     string? Unvan,
     IReadOnlyList<string> Uzmanliklar,
-    IReadOnlyList<string> Saatler);
+    IReadOnlyList<string> Saatler,
+    // Hekimin çalıştığı ama başka bir randevu yüzünden alınamayan saatler. Formda kırmızı ve seçilemez gösterilir.
+    IReadOnlyList<string> DoluSaatler);
 
-// Mesaj doluysa listenin neden boş olduğunu açıklar (örn. "Klinik bu tarihte tatil.").
+// Mesaj, liste boşsa nedenini (örn. "Klinik bu tarihte tatil."), hekimler varsa ama hiç boş saat yoksa bunu açıklar.
 public record UygunSaatSonucu(string? Mesaj, IReadOnlyList<UygunHekim> Hekimler);
 
 public interface IRandevuService
@@ -46,6 +48,7 @@ public interface IRandevuService
 
     // Arayüz butonları için: sunucunun kuralıyla aynı (İptal butonu sadece izin varsa görünür; sunucu yine de kontrol eder).
     bool IptalEdilebilirMi(Randevu randevu, KullaniciBaglami ctx);
+    bool OnaylanabilirMi(Randevu randevu);
     bool TamamlanabilirMi(Randevu randevu);
 
     // Bölüm 5.5: rezervasyon sayfası, API ve MCP aynı fonksiyonu kullanır.

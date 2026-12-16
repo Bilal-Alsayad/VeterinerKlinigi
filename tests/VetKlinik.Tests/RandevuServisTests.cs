@@ -185,6 +185,53 @@ public class RandevuServisTests : IDisposable
     }
 
     [Fact]
+    public async Task DoluSaatler_ListedeAyriGelir_SecilemezVeNedeniRandevuCakismasi()
+    {
+        // Hizmet 30 dk, saatler 15 dk arayla. Hekimin 10:00-10:30 ve 14:00-14:45 randevuları var, 16:00'daki iptal edilmiş.
+        _o.RandevuEkle(10, 0, RandevuDurumu.Bekliyor, hayvan: _o.Kopek2);
+        _o.RandevuEkle(14, 0, RandevuDurumu.Onaylandi, sureDakika: 45, hayvan: _o.Kopek2);
+        _o.RandevuEkle(16, 0, RandevuDurumu.Iptal, hayvan: _o.Kopek2);
+
+        var sonuc = await _o.Servis.UygunSaatleriGetirAsync(_o.Hizmet.Id, TestOrtami.Pazartesi, _o.Uye1Ctx, _o.Kopek1.Id);
+        var hekim = Assert.Single(sonuc.Veri!.Hekimler);
+
+        Assert.Equal(["09:45", "10:00", "10:15", "13:45", "14:00", "14:15", "14:30"], hekim.DoluSaatler);
+        Assert.Empty(hekim.Saatler.Intersect(hekim.DoluSaatler));
+        Assert.DoesNotContain("12:00", hekim.DoluSaatler); // öğle arası randevu değil, hiç gösterilmez
+        Assert.Contains("16:00", hekim.Saatler);            // iptal edilen randevu saati doldurmaz
+
+        foreach (var saat in hekim.DoluSaatler)
+        {
+            var baslangic = TestOrtami.Pazartesi.ToDateTime(TimeOnly.Parse(saat));
+            var kontrol = await _o.Servis.KontrolEtAsync(
+                new RandevuTalebi(_o.Kopek1.Id, _o.Hizmet.Id, hekim.VeterinerId, baslangic), _o.Uye1Ctx);
+            Assert.False(kontrol.Basarili, $"{saat} dolu görünüyor ama alınabiliyor");
+            Assert.Contains("randevusu var", kontrol.Mesaj);
+        }
+    }
+
+    [Fact]
+    public async Task DoluSaatler_HayvaninBaskaRandevusuDaSaatiDoldurur_GecmisSaatlerGosterilmez()
+    {
+        // Seçilen hayvanın (Kopek1) 11:00'de başka bir hekimle randevusu var: o saat iki hekimde de dolu görünür.
+        var hekim2 = _o.YeniHekim("hekim2@test.com", "Mehmet", "Demir");
+        _o.Db.Veterinerler.Add(hekim2);
+        _o.Db.SaveChanges();
+        _o.RandevuEkle(11, 0, RandevuDurumu.Bekliyor, hekim: hekim2);
+        _o.Saat.Simdi = TestOrtami.Pazartesi.ToDateTime(new TimeOnly(9, 50));
+
+        var sonuc = await _o.Servis.UygunSaatleriGetirAsync(_o.Hizmet.Id, TestOrtami.Pazartesi, _o.Uye1Ctx, _o.Kopek1.Id);
+        Assert.Equal(2, sonuc.Veri!.Hekimler.Count);
+
+        foreach (var hekim in sonuc.Veri.Hekimler)
+        {
+            Assert.Contains("11:00", hekim.DoluSaatler);
+            Assert.DoesNotContain("09:45", hekim.Saatler.Concat(hekim.DoluSaatler)); // geçmiş saat ne boş ne dolu
+            Assert.Equal("10:00", hekim.Saatler[0]);
+        }
+    }
+
+    [Fact]
     public async Task Onayla_CakismayiTekrarKontrolEder()
     {
         // İki bekleyen randevu birbiriyle çakışıyor (veritabanına doğrudan yazıldı).
@@ -201,6 +248,26 @@ public class RandevuServisTests : IDisposable
         // İkinci randevu hâlâ Bekliyor.
         var kayitli = await _o.Db.Randevular.AsNoTracking().SingleAsync(r => r.Id == ikinci.Id);
         Assert.Equal(RandevuDurumu.Bekliyor, kayitli.Durum);
+    }
+
+    [Fact]
+    public async Task Onayla_SaatiGecmisRandevuyuOnaylamaz_AmaReddetVeIptalCalisir()
+    {
+        var reddedilecek = _o.RandevuEkle(10, 0, RandevuDurumu.Bekliyor);
+        var iptalEdilecek = _o.RandevuEkle(11, 0, RandevuDurumu.Bekliyor);
+        _o.Saat.Simdi = iptalEdilecek.Baslangic; // biri geçmişte, diğeri tam başlangıç anında
+
+        foreach (var id in new[] { reddedilecek.Id, iptalEdilecek.Id })
+        {
+            var onay = await _o.Servis.OnaylaAsync(id, _o.AdminCtx);
+            Assert.Equal(HataTuru.Gecersiz, onay.HataTuru);
+            Assert.Equal("Saati geçmiş randevu onaylanamaz.", onay.Mesaj);
+            Assert.Equal(RandevuDurumu.Bekliyor, (await _o.Db.Randevular.AsNoTracking().SingleAsync(r => r.Id == id)).Durum);
+        }
+
+        // Cevapsız kalan eski talep yine de kapatılabilir.
+        Assert.True((await _o.Servis.ReddetAsync(reddedilecek.Id, null, _o.HekimCtx(_o.Hekim))).Basarili);
+        Assert.True((await _o.Servis.IptalAsync(iptalEdilecek.Id, _o.AdminCtx)).Basarili);
     }
 
     [Fact]

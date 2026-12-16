@@ -15,16 +15,24 @@ public class HayvanlarimController : PanelControllerBase
 {
     private readonly IEvcilHayvanService _hayvanlar;
     private readonly ITurService _turler;
+    private readonly IAsiService _asi;
     private readonly IKullaniciBaglamiSaglayici _baglam;
 
-    public HayvanlarimController(IEvcilHayvanService hayvanlar, ITurService turler, IKullaniciBaglamiSaglayici baglam)
+    public HayvanlarimController(IEvcilHayvanService hayvanlar, ITurService turler, IAsiService asi, IKullaniciBaglamiSaglayici baglam)
     {
         _hayvanlar = hayvanlar;
         _turler = turler;
+        _asi = asi;
         _baglam = baglam;
     }
 
-    public async Task<IActionResult> Index() => View(await _hayvanlar.ListeleAsync((await _baglam.GetirAsync())!));
+    // Navbar rozetiyle aynı uyarılar: geciken aşısı olan hayvan kırmızı, sadece yaklaşan aşısı olan sarı görünür.
+    public async Task<IActionResult> Index()
+    {
+        var ctx = (await _baglam.GetirAsync())!;
+        var uyarilar = AsiUyariOzeti.HayvanBasina(await _asi.UyarilariGetirAsync(ctx));
+        return View(new HayvanlarimVM(await _hayvanlar.ListeleAsync(ctx), uyarilar));
+    }
 
     public async Task<IActionResult> Detay([FromRoute] int id)
     {

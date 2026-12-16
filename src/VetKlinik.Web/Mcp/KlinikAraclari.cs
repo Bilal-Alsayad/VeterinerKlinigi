@@ -132,8 +132,10 @@ public class KlinikAraclari
             return sonuc.Mesaj;
         }
 
+        // Asistan randevu almak için sorar: sadece boş saati olan hekimler listelenir, dolu saatler verilmez.
         var veri = sonuc.Veri!;
-        if (veri.Hekimler.Count == 0)
+        var bosHekimler = veri.Hekimler.Where(h => h.Saatler.Count > 0).ToList();
+        if (bosHekimler.Count == 0)
         {
             return string.IsNullOrEmpty(veri.Mesaj) ? "Bu tarihte uygun saat bulunamadı." : veri.Mesaj;
         }
@@ -141,7 +143,7 @@ public class KlinikAraclari
         return Json(new
         {
             mesaj = veri.Mesaj,
-            hekimler = veri.Hekimler.Select(h => new
+            hekimler = bosHekimler.Select(h => new
             {
                 veterinerId = h.VeterinerId,
                 adSoyad = h.AdSoyad,

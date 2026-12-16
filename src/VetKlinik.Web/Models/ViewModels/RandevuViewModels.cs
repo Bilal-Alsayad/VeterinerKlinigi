@@ -48,16 +48,17 @@ public class RandevuFormVM
 }
 
 // Listelerde bir randevu satırı ve ona uygulanabilecek işlemler. Kurallar serviste; burada sadece sonuç taşınır.
-public record RandevuSatiri(Randevu Randevu, bool Onaylanabilir, bool Tamamlanabilir, bool NotDuzenlenebilir, bool Iptalable)
+public record RandevuSatiri(Randevu Randevu, bool Onaylanabilir, bool Reddedilebilir, bool Tamamlanabilir, bool NotDuzenlenebilir, bool Iptalable)
 {
     public static RandevuSatiri Olustur(Randevu r, KullaniciBaglami ctx, IRandevuService servis)
     {
         // Onayla/Reddet: bekleyen randevuyu sadece admin veya randevunun kendi hekimi karara bağlar.
-        var karar = r.Durum == RandevuDurumu.Bekliyor && (ctx.IsAdmin || ctx.VeterinerId == r.VeterinerId);
+        // Saati geçmiş talep onaylanamaz ama reddedilerek kapatılabilir.
         var hekimVeyaAdmin = ctx.IsAdmin || ctx.VeterinerId == r.VeterinerId;
         return new RandevuSatiri(
             r,
-            Onaylanabilir: karar,
+            Onaylanabilir: hekimVeyaAdmin && servis.OnaylanabilirMi(r),
+            Reddedilebilir: hekimVeyaAdmin && r.Durum == RandevuDurumu.Bekliyor,
             Tamamlanabilir: hekimVeyaAdmin && servis.TamamlanabilirMi(r),
             NotDuzenlenebilir: hekimVeyaAdmin && r.Durum == RandevuDurumu.Tamamlandi,
             Iptalable: servis.IptalEdilebilirMi(r, ctx));

@@ -9,9 +9,11 @@ namespace VetKlinik.Web.Models.Dtos;
 
 public record HizmetDto(int Id, string Ad, string? Aciklama, int SureDakika, decimal Ucret);
 
-public record UygunHekimDto(int VeterinerId, string AdSoyad, string? Unvan, IReadOnlyList<string> Uzmanliklar, IReadOnlyList<string> Saatler);
+// Saatler: alınabilecek saatler. DoluSaatler: hekimin çalıştığı ama başka randevu yüzünden alınamayan saatler.
+public record UygunHekimDto(int VeterinerId, string AdSoyad, string? Unvan, IReadOnlyList<string> Uzmanliklar,
+    IReadOnlyList<string> Saatler, IReadOnlyList<string> DoluSaatler);
 
-// Mesaj doluysa liste neden boş (örn. "Klinik bu tarihte tatil.").
+// Mesaj doluysa liste neden boş (örn. "Klinik bu tarihte tatil.") veya hiç boş saat kalmadığını söyler.
 public record UygunSaatlerDto(string? Mesaj, IReadOnlyList<UygunHekimDto> Hekimler);
 
 // ---- M7 ----

@@ -215,6 +215,7 @@
   --vk-r: 14px;
   --vk-r-lg: 20px;
   --vk-r-xl: 26px;
+  --vk-navbar-h: 72px;
   --vk-ease: cubic-bezier(0.22, 1, 0.36, 1);
   --vk-sidebar-width: 264px;
 
@@ -865,7 +866,7 @@ a.vk-list-row:hover,
   backdrop-filter: saturate(1.4) blur(14px);
   border-bottom: 1px solid transparent;
   transition: border-color 0.2s var(--vk-ease), box-shadow 0.2s var(--vk-ease);
-  min-height: 72px;
+  min-height: var(--vk-navbar-h);
 }
 
 .vk-navbar.is-scrolled {
@@ -873,7 +874,8 @@ a.vk-list-row:hover,
   box-shadow: 0 6px 20px -18px rgba(22, 48, 31, 0.6);
 }
 
-.vk-navbar .navbar { min-height: 72px; }
+/* 1px: üst çubuğun alt çizgisi. Toplam yükseklik tam --vk-navbar-h olur. */
+.vk-navbar .navbar { min-height: calc(var(--vk-navbar-h) - 1px); }
 
 /* Geniş ekranda üye bağlantıları sayfanın tam ortasında durur. */
 @media (min-width: 1200px) {
@@ -1181,7 +1183,7 @@ a.vk-list-row:hover,
   box-shadow: 0 0 0 3px var(--vk-focus);
 }
 
-/* Saat çipi: randevu formunda ve ana sayfa panosunda aynı */
+/* Saat çipi: randevu formu */
 .vk-slot-pill {
   display: inline-flex;
   align-items: center;
@@ -1216,8 +1218,16 @@ a.vk-list-row:hover,
   color: var(--vk-leaf-on);
 }
 
-.vk-slot-pill.is-static { cursor: default; }
-.vk-slot-pill.is-static:hover { border-color: var(--vk-line-strong); color: var(--vk-ink); background: var(--vk-surface); }
+/* Dolu saat: listede kalır ama seçilemez. Renge ek olarak üstü çizili, renk ayırt edemeyenler için. */
+.vk-slot-pill.is-dolu,
+.vk-slot-pill.is-dolu:hover {
+  border-color: var(--vk-rose);
+  background-color: var(--vk-rose-soft);
+  color: var(--vk-rose-ink);
+  text-decoration: line-through;
+  cursor: not-allowed;
+}
+.vk-slot-pill.is-dolu:active { transform: none; }
 
 /* ---------- Boş durumlar ---------- */
 .vk-empty {

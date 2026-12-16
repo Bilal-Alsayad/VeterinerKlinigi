@@ -1,4 +1,5 @@
 using VetKlinik.Web.Models.Entities;
+using VetKlinik.Web.Models.ViewModels;
 using VetKlinik.Web.Services;
 
 namespace VetKlinik.Tests;
@@ -60,6 +61,26 @@ public class RandevuArayuzKurallariTestleri : IDisposable
         _o.Saat.Simdi = onayli.Baslangic;                         // tam başlangıç anı: izin var (servis "<" ile reddeder)
         Assert.True(_o.Servis.TamamlanabilirMi(onayli));
         Assert.False(_o.Servis.TamamlanabilirMi(bekleyen));       // onaylanmadı
+    }
+
+    [Fact]
+    public async Task OnaylaButonu_SaatiGecinceGizlenir_ReddetVeIptalKalir()
+    {
+        var bekleyen = await YukleAsync(_o.RandevuEkle(10, 0, RandevuDurumu.Bekliyor));
+
+        var once = RandevuSatiri.Olustur(bekleyen, _o.AdminCtx, _o.Servis);
+        Assert.True(once.Onaylanabilir);
+        Assert.True(once.Reddedilebilir);
+
+        _o.Saat.Simdi = bekleyen.Baslangic;                       // tam başlangıç anı: artık onaylanamaz
+        var sonra = RandevuSatiri.Olustur(bekleyen, _o.AdminCtx, _o.Servis);
+        Assert.False(sonra.Onaylanabilir);
+        Assert.True(sonra.Reddedilebilir);
+        Assert.True(sonra.Iptalable);
+
+        var hekim = RandevuSatiri.Olustur(bekleyen, _o.HekimCtx(_o.Hekim), _o.Servis);
+        Assert.False(hekim.Onaylanabilir);
+        Assert.True(hekim.Reddedilebilir);
     }
 
     [Fact]

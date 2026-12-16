@@ -1,6 +1,7 @@
 using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using VetKlinik.Web.Infrastructure;
+using VetKlinik.Web.Services;
 
 namespace VetKlinik.Web.Models.ViewModels;
 
@@ -46,6 +47,9 @@ public class HayvanFormVM
     public bool AktiflikGoster { get; set; }
     public List<SelectListItem> Turler { get; set; } = new();
 }
+
+// Üyenin "Hayvanlarım" sayfası: hayvanlar ve aşı uyarısı olanların uyarısı (anahtar: hayvan id).
+public record HayvanlarimVM(List<HayvanListeOgesi> Hayvanlar, Dictionary<int, HayvanAsiUyarisi> Uyarilar);
 
 public class AsiFormVM
 {

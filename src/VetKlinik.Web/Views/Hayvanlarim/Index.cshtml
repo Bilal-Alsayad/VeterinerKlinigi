@@ -1,5 +1,5 @@
 @using VetKlinik.Web.Services
-@model List<HayvanListeOgesi>
+@model HayvanlarimVM
 @{
     ViewData["Title"] = "Hayvanlarım";
 }
@@ -12,7 +12,7 @@
     <a class="btn btn-primary" asp-action="Ekle"><i class="bi bi-plus-lg me-1" aria-hidden="true"></i>Hayvan ekle</a>
 </div>
 
-@if (Model.Count == 0)
+@if (Model.Hayvanlar.Count == 0)
 {
     <div class="card">
         <div class="vk-empty">
@@ -25,10 +25,11 @@
 }
 
 <div class="row g-3">
-    @foreach (var h in Model)
+    @foreach (var h in Model.Hayvanlar)
     {
+        var uyari = Model.Uyarilar.GetValueOrDefault(h.Id);
         <div class="col-sm-6 col-xl-4">
-            <a class="vk-pet-card" asp-action="Detay" asp-route-id="@h.Id">
+            <a class="vk-pet-card @(uyari is null ? "" : uyari.EnOnemli.Gecikmis ? "is-alert" : "is-warn")" asp-action="Detay" asp-route-id="@h.Id">
                 @if (!string.IsNullOrEmpty(h.FotoYolu))
                 {
                     <img class="vk-pet-thumb" src="~/@h.FotoYolu" alt="@h.Ad fotoğrafı" />
@@ -41,6 +42,12 @@
                     <div class="fw-semibold">@h.Ad</div>
                     <div class="text-secondary small text-truncate">@h.TurAd · @h.Irk</div>
                     <div class="vk-helper-text">@h.Yas</div>
+                    @if (uyari is not null)
+                    {
+                        var u = uyari.EnOnemli;
+                        <span class="vk-badge @(u.Gecikmis ? "vk-badge-reddedildi" : "vk-badge-bekliyor") mt-2"
+                              title="@uyari.Sayi aşı uyarısı">@(u.Gecikmis ? "Gecikti" : "Yaklaşıyor"): @u.AsiAdi@(uyari.Sayi > 1 ? $" +{uyari.Sayi - 1}" : "")</span>
+                    }
                 </div>
                 <i class="bi bi-chevron-right" aria-hidden="true"></i>
             </a>

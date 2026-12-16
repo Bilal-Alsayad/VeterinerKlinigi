@@ -17,7 +17,8 @@ public class HizmetlerApiController : ApiControllerBase
     }
 
     /// <summary>
-    /// Seçilen hizmet ve tarih için hekimlerin boş saatlerini döner. Rezervasyon sayfası ve MCP ile aynı fonksiyonu kullanır.
+    /// Seçilen hizmet ve tarih için hekimlerin boş saatlerini (saatler) ve randevuyla dolmuş saatlerini (doluSaatler) döner.
+    /// Rezervasyon sayfası ve MCP ile aynı fonksiyonu kullanır.
     /// evcilHayvanId verilirse giriş gerekir; hayvanın türü uzmanlık istiyorsa sadece uygun hekimler gelir.
     /// </summary>
     [HttpGet("{id:int}/uygun-hekimler")]
@@ -47,7 +48,7 @@ public class HizmetlerApiController : ApiControllerBase
         }
 
         var dto = new UygunSaatlerDto(sonuc.Veri!.Mesaj, sonuc.Veri.Hekimler
-            .Select(h => new UygunHekimDto(h.VeterinerId, h.AdSoyad, h.Unvan, h.Uzmanliklar, h.Saatler))
+            .Select(h => new UygunHekimDto(h.VeterinerId, h.AdSoyad, h.Unvan, h.Uzmanliklar, h.Saatler, h.DoluSaatler))
             .ToList());
         return Ok(dto);
     }
