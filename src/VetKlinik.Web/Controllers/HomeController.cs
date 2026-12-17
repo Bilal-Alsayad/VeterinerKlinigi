@@ -18,7 +18,7 @@ public class HomeController : Controller
     }
 
     public async Task<IActionResult> Index() =>
-        View(new AnaSayfaVM(await _vitrin.AnaSayfaAsync(), await _pano.GetirAsync(), await _pano.HekimleriGetirAsync()));
+        View(new AnaSayfaVM(await _vitrin.AnaSayfaAsync(), await _pano.BugunYerVarMiAsync(), await _pano.HekimleriGetirAsync()));
 
     public async Task<IActionResult> Klinik([FromRoute] int id)
     {

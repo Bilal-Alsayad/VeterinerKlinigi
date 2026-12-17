@@ -3,36 +3,26 @@ using VetKlinik.Web.Data;
 
 namespace VetKlinik.Web.Services;
 
-public record PanoHekimi(
-    int VeterinerId, string AdSoyad, string? Unvan, IReadOnlyList<string> Uzmanliklar,
-    int KlinikId, string KlinikAd, int HizmetId, IReadOnlyList<string> Saatler);
-
-// Ana sayfadaki "boş saatler" panosu: en yakın boş saati olan gün ve o gün her hekimin boş saatleri.
-public record BosSaatPanosu(DateOnly Tarih, bool Bugun, string HizmetAd, int SureDakika, IReadOnlyList<PanoHekimi> Hekimler);
-
 public record VitrinHekimi(string AdSoyad, string? Unvan, string KlinikAd, int KlinikId, IReadOnlyList<string> Uzmanliklar);
 
-// Ana sayfa görünümünün modeli: klinik kartları, boş saat panosu ve hekim listesi.
-public record AnaSayfaVM(AnaSayfaVerisi Veri, BosSaatPanosu? Pano, IReadOnlyList<VitrinHekimi> Hekimler);
+// Ana sayfa görünümünün modeli: klinik kartları, bugün boş saat olup olmadığı ve hekim listesi.
+public record AnaSayfaVM(AnaSayfaVerisi Veri, bool BugunYerVar, IReadOnlyList<VitrinHekimi> Hekimler);
 
 public interface IBosSaatPanosuService
 {
-    // Önümüzdeki 7 gün içinde boş saat yoksa null.
-    Task<BosSaatPanosu?> GetirAsync();
+    // Ana sayfa başlığı ("bugün yer var" / "yakında yer var") için: bugün en az bir boş saat var mı?
+    Task<bool> BugunYerVarMiAsync();
 
     // Aktif kliniklerdeki aktif hekimler ve uzmanlıkları.
     Task<IReadOnlyList<VitrinHekimi>> HekimleriGetirAsync();
 
-    // Ana sayfadan seçilen hekimin adı (randevu formundaki bekleyen seçim için). Aktif değilse null.
+    // Randevu formu bağlantısında gelen hekimin adı (formdaki bekleyen seçim için). Aktif değilse null.
     Task<string?> HekimAdiGetirAsync(int veterinerId);
 }
 
 // Randevu formu, API ve MCP ile aynı kuralı kullanır (UygunSaatleriGetirAsync); hayvan seçilmediği için tür-uzmanlık filtresi yok.
 public class BosSaatPanosuService : IBosSaatPanosuService
 {
-    private const string VitrinHizmeti = "Muayene";
-    private const int BakilacakGun = 7;
-
     private readonly AppDbContext _db;
     private readonly IRandevuService _randevular;
     private readonly ISaat _saat;
@@ -44,51 +34,27 @@ public class BosSaatPanosuService : IBosSaatPanosuService
         _saat = saat;
     }
 
-    public async Task<BosSaatPanosu?> GetirAsync()
+    public async Task<bool> BugunYerVarMiAsync()
     {
-        // Her aktif klinikten bir hizmet: adı "Muayene" olan, yoksa en kısa süren.
-        var hizmetler = await _db.Hizmetler.AsNoTracking()
+        var bugun = DateOnly.FromDateTime(_saat.Simdi);
+
+        // Kısa hizmetin boş saat bulma ihtimali yüksek; onlardan başlanır ve ilk boş saatte durulur.
+        var hizmetIdleri = await _db.Hizmetler
             .Where(h => h.IsActive && h.Klinik.IsActive)
-            .Select(h => new { h.Id, h.Ad, h.SureDakika, h.KlinikId, KlinikAd = h.Klinik.Ad })
+            .OrderBy(h => h.SureDakika)
+            .Select(h => h.Id)
             .ToListAsync();
 
-        var secilen = hizmetler
-            .GroupBy(h => h.KlinikId)
-            .Select(g => g.FirstOrDefault(h => h.Ad == VitrinHizmeti) ?? g.OrderBy(h => h.SureDakika).ThenBy(h => h.Id).First())
-            .OrderBy(h => h.KlinikAd)
-            .ToList();
-        if (secilen.Count == 0)
+        foreach (var hizmetId in hizmetIdleri)
         {
-            return null;
-        }
-
-        var bugun = DateOnly.FromDateTime(_saat.Simdi);
-        for (var i = 0; i < BakilacakGun; i++)
-        {
-            var tarih = bugun.AddDays(i);
-            var satirlar = new List<PanoHekimi>();
-            foreach (var h in secilen)
+            var sonuc = await _randevular.UygunSaatleriGetirAsync(hizmetId, bugun);
+            if (sonuc.Basarili && sonuc.Veri!.Hekimler.Any(h => h.Saatler.Count > 0))
             {
-                var sonuc = await _randevular.UygunSaatleriGetirAsync(h.Id, tarih);
-                if (!sonuc.Basarili)
-                {
-                    continue;
-                }
-
-                satirlar.AddRange(sonuc.Veri!.Hekimler
-                    .Where(v => v.Saatler.Count > 0)
-                    .Select(v => new PanoHekimi(v.VeterinerId, v.AdSoyad, v.Unvan, v.Uzmanliklar, h.KlinikId, h.KlinikAd, h.Id, v.Saatler)));
-            }
-
-            if (satirlar.Count > 0)
-            {
-                var ornek = secilen[0];
-                var ad = secilen.All(h => h.Ad == ornek.Ad) ? ornek.Ad : VitrinHizmeti;
-                return new BosSaatPanosu(tarih, i == 0, ad, ornek.SureDakika, satirlar);
+                return true;
             }
         }
 
-        return null;
+        return false;
     }
 
     public async Task<IReadOnlyList<VitrinHekimi>> HekimleriGetirAsync()

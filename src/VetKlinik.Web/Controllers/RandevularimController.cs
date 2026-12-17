@@ -44,7 +44,7 @@ public class RandevularimController : PanelControllerBase
     }
 
     // klinikId: klinik detay sayfasındaki "Bu klinikten randevu al" bağlantısı kliniği seçili getirir.
-    // hizmetId/veterinerId/tarih/saat: ana sayfadaki boş saat panosundan gelen seçim (sunucu yine her şeyi doğrular).
+    // hizmetId/veterinerId/tarih/saat: bağlantıda verilirse formda hazır seçili gelir (sunucu yine her şeyi doğrular).
     public async Task<IActionResult> Al([FromQuery] int? klinikId, [FromQuery] int? hizmetId, [FromQuery] int? veterinerId,
         [FromQuery] DateOnly? tarih, [FromQuery] TimeOnly? saat)
     {
