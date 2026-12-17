@@ -29,7 +29,8 @@ public class YonetimOzetiService : IYonetimOzetiService
         var uyeSayisi = await (
             from kr in _db.UserRoles
             join rol in _db.Roles on kr.RoleId equals rol.Id
-            where rol.Name == Roller.Uye
+            join u in _db.Users on kr.UserId equals u.Id
+            where rol.Name == Roller.Uye && u.IsActive
             select kr.UserId).CountAsync();
 
         return new YonetimOzeti(klinikSayisi, hekimSayisi, uyeSayisi, hayvanSayisi);

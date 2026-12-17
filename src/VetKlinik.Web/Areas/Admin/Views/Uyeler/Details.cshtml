@@ -1,0 +1,73 @@
+@model UyeBilgisi
+@{
+    ViewData["Title"] = Model.AdSoyad;
+    ViewData["Bolum"] = "Üyeler";
+}
+
+<div class="mb-3">
+    <a class="text-decoration-none small" asp-action="Index"><i class="bi bi-arrow-left me-1" aria-hidden="true"></i>Listeye dön</a>
+</div>
+
+<div class="vk-page-head">
+    <div>
+        <h1 class="vk-page-title">
+            @Model.AdSoyad
+            @if (!Model.IsActive) { <span class="vk-badge vk-badge-pasif ms-1 align-middle">Pasif</span> }
+        </h1>
+        <p class="text-secondary mb-0">@Model.Email · @Model.RandevuSayisi randevu kaydı</p>
+    </div>
+    <div class="d-flex gap-2">
+        <a class="btn btn-outline-primary" asp-action="Edit" asp-route-id="@Model.Id">Düzenle</a>
+        @if (Model.RandevuSayisi == 0)
+        {
+            <a class="btn btn-outline-danger" asp-action="Delete" asp-route-id="@Model.Id">Sil</a>
+        }
+        else if (Model.IsActive)
+        {
+            <a class="btn btn-outline-danger" asp-action="Delete" asp-route-id="@Model.Id">Pasife al</a>
+        }
+        @if (!Model.IsActive)
+        {
+            <form method="post" asp-action="AktifEt" asp-route-id="@Model.Id">
+                <button type="submit" class="btn btn-outline-success">Aktif et</button>
+            </form>
+        }
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header"><h2 class="vk-section-title">Evcil hayvanları</h2></div>
+    <div class="table-responsive">
+        <table class="table vk-table mb-0">
+            <thead>
+                <tr><th>Hayvan</th><th>Tür / Irk</th><th>Yaş</th><th>Durum</th><th class="text-end"></th></tr>
+            </thead>
+            <tbody>
+                @foreach (var h in Model.Hayvanlar)
+                {
+                    <tr>
+                        <td><a class="fw-medium text-decoration-none" asp-area="" asp-controller="Hayvanlar" asp-action="Detay" asp-route-id="@h.Id">@h.Ad</a></td>
+                        <td>@h.TurAd · @h.Irk</td>
+                        <td>@h.Yas</td>
+                        <td>
+                            @if (h.IsActive) { <span class="vk-badge vk-badge-tamamlandi">Aktif</span> }
+                            else { <span class="vk-badge vk-badge-pasif">Pasif</span> }
+                        </td>
+                        <td class="text-end text-nowrap">
+                            <a class="btn btn-sm btn-outline-primary" asp-area="" asp-controller="Hayvanlar" asp-action="Detay" asp-route-id="@h.Id">Detay</a>
+                            <a class="btn btn-sm btn-outline-primary" asp-area="" asp-controller="Hayvanlar" asp-action="Duzenle" asp-route-id="@h.Id">Düzenle</a>
+                            @if (h.IsActive)
+                            {
+                                <a class="btn btn-sm btn-outline-danger" asp-area="" asp-controller="Hayvanlar" asp-action="Sil" asp-route-id="@h.Id">Pasife al</a>
+                            }
+                        </td>
+                    </tr>
+                }
+                @if (Model.Hayvanlar.Count == 0)
+                {
+                    <tr><td colspan="5" class="text-secondary">Bu üyenin evcil hayvanı yok.</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

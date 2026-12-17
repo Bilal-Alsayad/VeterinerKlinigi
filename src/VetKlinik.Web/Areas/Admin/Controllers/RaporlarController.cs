@@ -5,7 +5,7 @@ using VetKlinik.Web.Services;
 
 namespace VetKlinik.Web.Areas.Admin.Controllers;
 
-// Hizmet raporu sayfası. REST API'deki /api/raporlar/hizmetler ile aynı servisi kullanır.
+// Hizmet raporu sayfası: ücreti alınan her hizmet ayrı satır. Hizmet başına toplamlar REST API'de (/api/raporlar/hizmetler).
 public class RaporlarController : AdminControllerBase
 {
     private readonly IRaporService _raporlar;
@@ -33,10 +33,10 @@ public class RaporlarController : AdminControllerBase
             return View(vm);
         }
 
-        var sonuc = await _raporlar.HizmetRaporuAsync(baslangic, bitis, klinikId, (await _baglam.GetirAsync())!);
+        var sonuc = await _raporlar.OdemeKayitlariAsync(baslangic, bitis, klinikId, (await _baglam.GetirAsync())!);
         if (sonuc.Basarili)
         {
-            vm.Satirlar = sonuc.Veri!;
+            vm.Kayitlar = sonuc.Veri!;
             return View(vm);
         }
 

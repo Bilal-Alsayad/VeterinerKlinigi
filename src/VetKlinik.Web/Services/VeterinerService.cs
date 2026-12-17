@@ -28,6 +28,7 @@ public interface IVeterinerService
     Task<IslemSonucu> GuncelleAsync(int id, VeterinerGuncelleGirdisi girdi);
     Task<IslemSonucu> UnvanGuncelleAsync(KullaniciBaglami ctx, string? unvan);
     Task<IslemSonucu> PasifeAlAsync(int id);
+    Task<IslemSonucu> AktifEtAsync(int id);
 }
 
 public class VeterinerService : IVeterinerService
@@ -247,6 +248,21 @@ public class VeterinerService : IVeterinerService
         veteriner.IsActive = false;
         await _db.SaveChangesAsync();
         return IslemSonucu.Basari("Hekim pasife alındı.");
+    }
+
+    public async Task<IslemSonucu> AktifEtAsync(int id)
+    {
+        var veteriner = await _db.Veterinerler.Include(v => v.Klinik).FirstOrDefaultAsync(v => v.Id == id);
+        if (veteriner is null)
+        {
+            return IslemSonucu.Hata(HataTuru.Bulunamadi, "Hekim bulunamadı.");
+        }
+
+        veteriner.IsActive = true;
+        await _db.SaveChangesAsync();
+        return IslemSonucu.Basari(veteriner.Klinik.IsActive
+            ? "Hekim aktif edildi."
+            : "Hekim aktif edildi ama kliniği pasif; klinik aktif olana kadar giriş yapamaz ve randevu alamaz.");
     }
 
     // İstenen id'lerin hepsi varsa liste döner; biri bile yoksa null.

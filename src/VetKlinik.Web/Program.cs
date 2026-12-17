@@ -70,6 +70,7 @@ builder.Services.AddScoped<IVeterinerService, VeterinerService>();
 builder.Services.AddScoped<IVeterinerTakvimService, VeterinerTakvimService>();
 builder.Services.AddScoped<IYonetimOzetiService, YonetimOzetiService>();
 builder.Services.AddScoped<IEvcilHayvanService, EvcilHayvanService>();
+builder.Services.AddScoped<IUyeService, UyeService>();
 builder.Services.AddScoped<IMcpTokenService, McpTokenService>();
 builder.Services.AddScoped<IHerkeseAcikService, HerkeseAcikService>();
 builder.Services.AddScoped<IBosSaatPanosuService, BosSaatPanosuService>();

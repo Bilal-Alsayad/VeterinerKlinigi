@@ -197,6 +197,28 @@ public class HekimDuzenleVM
     public List<SelectListItem> Hizmetler { get; set; } = new();
 }
 
+public class UyeDuzenleVM
+{
+    public string Id { get; set; } = "";
+
+    [Required(ErrorMessage = "Ad zorunludur.")]
+    [StringLength(50, ErrorMessage = "Ad en fazla {1} karakter olabilir.")]
+    public string Ad { get; set; } = "";
+
+    [Required(ErrorMessage = "Soyad zorunludur.")]
+    [StringLength(50, ErrorMessage = "Soyad en fazla {1} karakter olabilir.")]
+    public string Soyad { get; set; } = "";
+
+    [Required(ErrorMessage = "E-posta zorunludur.")]
+    [EmailAddress(ErrorMessage = "Geçerli bir e-posta adresi girin.")]
+    [StringLength(256, ErrorMessage = "E-posta en fazla {1} karakter olabilir.")]
+    [Display(Name = "E-posta")]
+    public string Email { get; set; } = "";
+
+    [Display(Name = "Aktif")]
+    public bool IsActive { get; set; } = true;
+}
+
 public class ProfilVM
 {
     public string AdSoyad { get; set; } = "";
@@ -272,7 +294,7 @@ public class HizmetRaporuVM
     public DateOnly? Bitis { get; set; }
     public int? KlinikId { get; set; }
     public string? Hata { get; set; }
-    public IReadOnlyList<VetKlinik.Web.Services.HizmetRaporSatiri> Satirlar { get; set; } = [];
+    public IReadOnlyList<VetKlinik.Web.Services.OdemeKaydi> Kayitlar { get; set; } = [];
     public List<SelectListItem> Klinikler { get; set; } = new();
 }
 

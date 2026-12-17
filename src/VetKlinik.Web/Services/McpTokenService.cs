@@ -21,7 +21,7 @@ public interface IMcpTokenService
     Task<List<McpTokenOgesi>> ListeleAsync(string userId);
     Task<IslemSonucu> IptalAsync(int tokenId, string userId);
 
-    // Geçerli (iptal edilmemiş) token ise sahibini döner ve son kullanım tarihini günceller; yoksa null.
+    // Geçerli (iptal edilmemiş, sahibi aktif) token ise sahibini döner ve son kullanım tarihini günceller; yoksa null.
     Task<McpTokenSahibi?> DogrulaAsync(string token);
 }
 
@@ -105,7 +105,7 @@ public class McpTokenService : IMcpTokenService
         var ozet = Hashle(token);
         var kayit = await _db.McpTokenleri
             .Include(t => t.User)
-            .FirstOrDefaultAsync(t => t.TokenHash == ozet && !t.IptalEdildi);
+            .FirstOrDefaultAsync(t => t.TokenHash == ozet && !t.IptalEdildi && t.User.IsActive);
         if (kayit is null)
         {
             return null;

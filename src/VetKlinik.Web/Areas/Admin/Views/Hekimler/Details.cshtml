@@ -14,7 +14,19 @@
         </h1>
         <p class="text-secondary mb-0">@Model.User.Email · @Model.Klinik.Ad</p>
     </div>
-    <a class="btn btn-outline-primary" asp-action="Edit" asp-route-id="@Model.Id">Düzenle</a>
+    <div class="d-flex gap-2">
+        <a class="btn btn-outline-primary" asp-action="Edit" asp-route-id="@Model.Id">Düzenle</a>
+        @if (Model.IsActive)
+        {
+            <a class="btn btn-outline-danger" asp-action="Delete" asp-route-id="@Model.Id">Pasife al</a>
+        }
+        else
+        {
+            <form method="post" asp-action="AktifEt" asp-route-id="@Model.Id">
+                <button type="submit" class="btn btn-outline-success">Aktif et</button>
+            </form>
+        }
+    </div>
 </div>
 
 <div class="row g-4 mb-4">

@@ -21,10 +21,10 @@
         <div class="vk-stat-label"><i class="bi bi-person-badge" aria-hidden="true"></i>Hekim</div>
         <div class="vk-stat-value">@Model.Ozet.HekimSayisi</div>
     </a>
-    <div class="vk-stat">
+    <a class="vk-stat" asp-controller="Uyeler" asp-action="Index">
         <div class="vk-stat-label"><i class="bi bi-people" aria-hidden="true"></i>Üye</div>
         <div class="vk-stat-value">@Model.Ozet.UyeSayisi</div>
-    </div>
+    </a>
     <a class="vk-stat" asp-area="" asp-controller="Hayvanlar" asp-action="Index">
         <div class="vk-stat-label"><i class="bi bi-heart" aria-hidden="true"></i>Evcil hayvan</div>
         <div class="vk-stat-value">@Model.Ozet.HayvanSayisi</div>

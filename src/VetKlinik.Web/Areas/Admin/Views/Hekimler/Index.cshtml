@@ -56,6 +56,12 @@
                             {
                                 <a class="btn btn-sm btn-outline-danger" asp-action="Delete" asp-route-id="@h.Id">Pasife al</a>
                             }
+                            else
+                            {
+                                <form method="post" asp-action="AktifEt" asp-route-id="@h.Id" class="d-inline">
+                                    <button type="submit" class="btn btn-sm btn-outline-success">Aktif et</button>
+                                </form>
+                            }
                         </td>
                     </tr>
                 }

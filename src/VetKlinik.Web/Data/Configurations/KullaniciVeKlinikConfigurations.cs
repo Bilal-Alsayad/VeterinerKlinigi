@@ -12,6 +12,7 @@ public class ApplicationUserConfiguration : IEntityTypeConfiguration<Application
     {
         b.Property(u => u.Ad).IsRequired().HasMaxLength(50);
         b.Property(u => u.Soyad).IsRequired().HasMaxLength(50);
+        b.Property(u => u.IsActive).HasDefaultValue(true);
     }
 }
 

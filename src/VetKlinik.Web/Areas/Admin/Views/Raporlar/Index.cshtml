@@ -6,7 +6,7 @@
 
 <div class="mb-4">
     <h1 class="vk-page-title">Hizmet raporu</h1>
-    <p class="text-secondary mb-0">Hizmet bazında randevu sayıları. Ciro sadece tamamlanan randevuların ücretinden hesaplanır.</p>
+    <p class="text-secondary mb-0">Tamamlanan ve ücreti alınan her hizmetin kaydı, en yeniden eskiye.</p>
 </div>
 
 <form method="get" class="card mb-3">
@@ -45,40 +45,38 @@
     <div class="table-responsive">
         <table class="table vk-table mb-0">
             <thead>
-                <tr><th>Hizmet</th><th>Klinik</th><th>Toplam</th><th>Bekliyor</th><th>Onaylandı</th><th>Reddedildi</th><th>Tamamlandı</th><th>İptal</th><th class="text-end">Ciro</th></tr>
+                <tr><th>Tarih</th><th>Hizmet</th><th>Hayvan</th><th>Klinik</th><th class="text-end">Tutar</th></tr>
             </thead>
             <tbody>
-                @foreach (var s in Model.Satirlar)
+                @foreach (var k in Model.Kayitlar)
                 {
                     <tr>
-                        <td class="fw-medium">@s.HizmetAdi</td>
-                        <td>@s.KlinikAdi</td>
-                        <td class="vk-tabular">@s.Toplam</td>
-                        <td class="vk-tabular">@s.Bekliyor</td>
-                        <td class="vk-tabular">@s.Onaylandi</td>
-                        <td class="vk-tabular">@s.Reddedildi</td>
-                        <td class="vk-tabular">@s.Tamamlandi</td>
-                        <td class="vk-tabular">@s.Iptal</td>
-                        <td class="vk-tabular text-end">@s.Ciro.ToString("C2")</td>
+                        <td class="vk-tabular text-nowrap">
+                            <a class="fw-medium text-decoration-none" asp-area="" asp-controller="Randevular" asp-action="Detay" asp-route-id="@k.RandevuId">@k.Tarih.ToString("dd.MM.yyyy HH:mm")</a>
+                        </td>
+                        <td class="fw-medium">@k.HizmetAdi</td>
+                        <td>
+                            @k.HayvanAdi
+                            <div class="vk-helper-text">@k.SahipAdSoyad</div>
+                        </td>
+                        <td>
+                            @k.KlinikAdi
+                            <div class="vk-helper-text">@k.HekimAdSoyad</div>
+                        </td>
+                        <td class="vk-tabular text-end text-nowrap">@k.Tutar.ToString("C2")</td>
                     </tr>
                 }
-                @if (Model.Satirlar.Count == 0)
+                @if (Model.Kayitlar.Count == 0)
                 {
-                    <tr><td colspan="9" class="text-secondary">Seçilen aralıkta randevu yok.</td></tr>
+                    <tr><td colspan="5" class="text-secondary">Seçilen aralıkta ödeme kaydı yok.</td></tr>
                 }
             </tbody>
-            @if (Model.Satirlar.Count > 0)
+            @if (Model.Kayitlar.Count > 0)
             {
                 <tfoot>
                     <tr class="fw-semibold">
-                        <td colspan="2">Toplam</td>
-                        <td class="vk-tabular">@Model.Satirlar.Sum(s => s.Toplam)</td>
-                        <td class="vk-tabular">@Model.Satirlar.Sum(s => s.Bekliyor)</td>
-                        <td class="vk-tabular">@Model.Satirlar.Sum(s => s.Onaylandi)</td>
-                        <td class="vk-tabular">@Model.Satirlar.Sum(s => s.Reddedildi)</td>
-                        <td class="vk-tabular">@Model.Satirlar.Sum(s => s.Tamamlandi)</td>
-                        <td class="vk-tabular">@Model.Satirlar.Sum(s => s.Iptal)</td>
-                        <td class="vk-tabular text-end">@Model.Satirlar.Sum(s => s.Ciro).ToString("C2")</td>
+                        <td colspan="4">Toplam (@Model.Kayitlar.Count işlem)</td>
+                        <td class="vk-tabular text-end text-nowrap">@Model.Kayitlar.Sum(k => k.Tutar).ToString("C2")</td>
                     </tr>
                 </tfoot>
             }

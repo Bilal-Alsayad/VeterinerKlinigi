@@ -170,6 +170,10 @@ public class HekimlerController : AdminControllerBase
         SonucYonlendir(await _hekimler.PasifeAlAsync(id), nameof(Index));
 
     [HttpPost]
+    public async Task<IActionResult> AktifEt([FromRoute] int id) =>
+        SonucYonlendir(await _hekimler.AktifEtAsync(id), nameof(Index));
+
+    [HttpPost]
     public async Task<IActionResult> MusaitlikEkle([FromRoute] int id, MusaitlikFormVM vm)
     {
         if (!ModelState.IsValid)
